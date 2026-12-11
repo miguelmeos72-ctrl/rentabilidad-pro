@@ -91,9 +91,32 @@ export default function SettingsTab({ settings, onChangeSettings, onSyncDefaults
 
         {/* Régimen Tributario por Defecto */}
         <section className="rounded-2xl border border-white/10 bg-[#121821] p-4 space-y-3.5">
-          <div className="flex items-center gap-2">
-            <Landmark className="h-4 w-4 text-amber-400" />
-            <h2 className="text-sm font-bold text-slate-100">Régimen Tributario por Defecto</h2>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Landmark className="h-4 w-4 text-amber-400" />
+              <h2 className="text-sm font-bold text-slate-100">Situación Tributaria por Defecto</h2>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#0d131b] p-1 border border-white/10">
+            <button
+              type="button"
+              onClick={() => updateField('esFormalDefault', false)}
+              className={`min-h-[38px] rounded-lg text-xs font-bold ${
+                !settings.esFormalDefault ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'
+              }`}
+            >
+              Sin RUC (Recién inicio)
+            </button>
+            <button
+              type="button"
+              onClick={() => updateField('esFormalDefault', true)}
+              className={`min-h-[38px] rounded-lg text-xs font-bold ${
+                settings.esFormalDefault ? 'bg-amber-400 text-slate-950' : 'text-slate-400'
+              }`}
+            >
+              Formal con RUC
+            </button>
           </div>
 
           <div className="grid grid-cols-2 gap-2">

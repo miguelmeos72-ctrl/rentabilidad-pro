@@ -94,7 +94,7 @@ export default function SuggestedPriceModal({ isOpen, onClose, product, settings
             <div className="flex items-baseline justify-between gap-2">
               <span className="text-xs font-semibold text-emerald-300">PVP Exacto Sugerido</span>
               <span className="text-[11px] text-slate-400">
-                Régimen {calc.preview.regimen}
+                {calc.preview.esFormal ? `Régimen ${calc.preview.regimen}` : 'Sin RUC (Informal)'}
               </span>
             </div>
             <div className="mt-1 flex items-baseline justify-between gap-2">

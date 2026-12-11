@@ -46,7 +46,10 @@ export default function SimulateTab({
     return savedProducts.find((p) => p.id === selectedSourceId) || currentProduct;
   }, [selectedSourceId, currentProduct, savedProducts]);
 
-  const baseCpa = toNumber(sourceProduct.cpaPublicidadUnit, 0);
+  const baseCpa =
+    sourceProduct.incluirPublicidad === false
+      ? 0
+      : toNumber(sourceProduct.cpaPublicidadUnit, 0);
   const basePrecio = toNumber(sourceProduct.precioVenta, 0);
   const baseRechazo =
     sourceProduct.modalidadPago === 'CONTRAENTREGA'
@@ -66,7 +69,9 @@ export default function SimulateTab({
       newId === '__current__'
         ? currentProduct
         : savedProducts.find((p) => p.id === newId) || currentProduct;
-    setSimCpa(toNumber(nextProd.cpaPublicidadUnit, 0));
+    setSimCpa(
+      nextProd.incluirPublicidad === false ? 0 : toNumber(nextProd.cpaPublicidadUnit, 0)
+    );
     setSimPrecio(toNumber(nextProd.precioVenta, 0));
     const isCE = nextProd.modalidadPago === 'CONTRAENTREGA';
     setForceContraentrega(isCE);
@@ -81,6 +86,7 @@ export default function SimulateTab({
   const stressedProduct = useMemo(
     () => ({
       ...sourceProduct,
+      incluirPublicidad: simCpa > 0,
       cpaPublicidadUnit: simCpa,
       precioVenta: simPrecio,
       modalidadPago: forceContraentrega ? 'CONTRAENTREGA' : 'PREPAGO',

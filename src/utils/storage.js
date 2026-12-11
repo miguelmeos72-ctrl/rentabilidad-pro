@@ -1,10 +1,11 @@
 export const STORAGE_KEYS = {
-  SETTINGS: 'rentabilidadPro_settings_v2',
-  PRODUCTS: 'rentabilidadPro_products_v2',
-  DRAFT: 'rentabilidadPro_draft_v2',
+  SETTINGS: 'rentabilidadPro_settings_v3',
+  PRODUCTS: 'rentabilidadPro_products_v3',
+  DRAFT: 'rentabilidadPro_draft_v3',
 };
 
 export const DEFAULT_SETTINGS = {
+  esFormalDefault: false, // Permite arrancar simple (Sin RUC) o cambiar a Formal en 1 toque
   regimenDefault: 'MYPE',
   cuotaNrus: 20,
   conFacturaDefault: true,
@@ -19,46 +20,55 @@ export const DEFAULT_SETTINGS = {
 };
 
 export function createEmptyProduct(settings = DEFAULT_SETTINGS) {
+  const isFormal = Boolean(settings.esFormalDefault);
   return {
     id: null,
     nombre: '',
     categoria: '',
     updatedAt: new Date().toISOString(),
     // Bloque 1
-    precioVenta: '109',
+    precioVenta: '69',
     descuentoUnitario: '0',
-    // Bloque 2 (Por Caja/Lote por defecto para uso rápido)
-    modoCompra: 'LOTE', // 'LOTE' | 'UNIDAD'
+    // Bloque 2 (Por Caja/Lote)
+    modoCompra: 'LOTE',
     monedaCosto: 'PEN',
     costoLoteInput: '1224',
     costoCompraInput: '34',
     tipoCambio: String(settings.tipoCambio ?? 3.75),
     fleteTotalLote: '0',
     cantidadUnidadesLote: '36',
-    // Bloque 3
-    empaqueUnit: '2.50',
+    incluirExtrasCompra: false,
+    // Bloque 3: Interruptores claros ON/OFF
+    incluirEmpaque: true,
+    empaqueUnit: '2.00',
+    asumeDelivery: isFormal, // Si inicia: cliente paga envío (false). Formal: asumo envío (true)
     deliveryAsumidoUnit: '10',
     porcentajePasarela: '0',
+    incluirPublicidad: isFormal, // Si inicia: TikTok orgánico (false). Formal: Ads pagados (true)
     cpaPublicidadUnit: '12',
-    // Bloque 4
-    modalidadPago: 'CONTRAENTREGA',
+    // Bloque 4: Cobro y Ocultos
+    modalidadPago: isFormal ? 'CONTRAENTREGA' : 'PREPAGO',
     tasaRechazoPct: '15',
     costoRetornoCourier: '8',
+    incluirMerma: isFormal,
     porcentajeMerma: '3',
-    // Bloque 5
+    // Bloque 5: Impuestos (Sin RUC vs Formal SUNAT)
+    esFormal: isFormal,
     regimen: settings.regimenDefault || 'MYPE',
     cuotaNrus: settings.cuotaNrus ?? 20,
     conFactura: settings.conFacturaDefault ?? true,
+    // Bloque 6: Gastos Fijos
+    incluirGastosFijos: isFormal,
   };
 }
 
 export const INITIAL_SAMPLE_PRODUCTS = [
   {
-    id: 'sample-caja-36',
-    nombre: 'Producto Caja x36 (Ejemplo)',
+    id: 'sample-caja-36-inicio',
+    nombre: 'Producto Caja x36 (Recién inicio)',
     categoria: 'General',
     updatedAt: new Date().toISOString(),
-    precioVenta: '109',
+    precioVenta: '59',
     descuentoUnitario: '0',
     modoCompra: 'LOTE',
     monedaCosto: 'PEN',
@@ -67,21 +77,28 @@ export const INITIAL_SAMPLE_PRODUCTS = [
     tipoCambio: '3.75',
     fleteTotalLote: '0',
     cantidadUnidadesLote: '36',
-    empaqueUnit: '2.50',
+    incluirExtrasCompra: false,
+    incluirEmpaque: true,
+    empaqueUnit: '2.00',
+    asumeDelivery: false,
     deliveryAsumidoUnit: '10',
     porcentajePasarela: '0',
+    incluirPublicidad: false,
     cpaPublicidadUnit: '12',
-    modalidadPago: 'CONTRAENTREGA',
+    modalidadPago: 'PREPAGO',
     tasaRechazoPct: '15',
     costoRetornoCourier: '8',
+    incluirMerma: false,
     porcentajeMerma: '3',
+    esFormal: false,
     regimen: 'MYPE',
     cuotaNrus: 20,
     conFactura: true,
+    incluirGastosFijos: false,
   },
   {
-    id: 'sample-tws-pro',
-    nombre: 'Audífonos Bluetooth TWS Pro',
+    id: 'sample-tws-formal',
+    nombre: 'Audífonos TWS Pro (Formal + Ads)',
     categoria: 'Tecnología',
     updatedAt: new Date(Date.now() - 86400000 * 2).toISOString(),
     precioVenta: '99',
@@ -93,25 +110,32 @@ export const INITIAL_SAMPLE_PRODUCTS = [
     tipoCambio: '3.75',
     fleteTotalLote: '140',
     cantidadUnidadesLote: '50',
+    incluirExtrasCompra: true,
+    incluirEmpaque: true,
     empaqueUnit: '2.50',
+    asumeDelivery: true,
     deliveryAsumidoUnit: '10',
     porcentajePasarela: '0',
+    incluirPublicidad: true,
     cpaPublicidadUnit: '14',
     modalidadPago: 'CONTRAENTREGA',
     tasaRechazoPct: '15',
     costoRetornoCourier: '8',
+    incluirMerma: true,
     porcentajeMerma: '3',
+    esFormal: true,
     regimen: 'MYPE',
     cuotaNrus: 20,
     conFactura: true,
+    incluirGastosFijos: true,
   },
   {
     id: 'sample-lampara',
-    nombre: 'Lámpara LED Recargable Touch',
+    nombre: 'Lámpara LED Touch (TikTok Orgánico)',
     categoria: 'Hogar',
     updatedAt: new Date(Date.now() - 86400000).toISOString(),
-    precioVenta: '79',
-    descuentoUnitario: '5',
+    precioVenta: '55',
+    descuentoUnitario: '0',
     modoCompra: 'LOTE',
     monedaCosto: 'PEN',
     costoLoteInput: '840',
@@ -119,17 +143,24 @@ export const INITIAL_SAMPLE_PRODUCTS = [
     tipoCambio: '3.75',
     fleteTotalLote: '90',
     cantidadUnidadesLote: '40',
-    empaqueUnit: '3.00',
-    deliveryAsumidoUnit: '0',
+    incluirExtrasCompra: true,
+    incluirEmpaque: true,
+    empaqueUnit: '2.50',
+    asumeDelivery: false,
+    deliveryAsumidoUnit: '10',
     porcentajePasarela: '0',
-    cpaPublicidadUnit: '11',
+    incluirPublicidad: false,
+    cpaPublicidadUnit: '10',
     modalidadPago: 'PREPAGO',
     tasaRechazoPct: '15',
     costoRetornoCourier: '8',
+    incluirMerma: true,
     porcentajeMerma: '3',
-    regimen: 'MYPE',
+    esFormal: true,
+    regimen: 'NRUS',
     cuotaNrus: 20,
-    conFactura: true,
+    conFactura: false,
+    incluirGastosFijos: false,
   },
 ];
 

@@ -109,12 +109,13 @@ export default function App() {
   const handleSyncDefaultsToDraft = () => {
     setDraft((prev) => ({
       ...prev,
+      esFormal: Boolean(settings.esFormalDefault),
       regimen: settings.regimenDefault,
       cuotaNrus: settings.cuotaNrus,
       conFactura: settings.conFacturaDefault,
       tipoCambio: String(settings.tipoCambio),
     }));
-    showToast('Régimen y tipo de cambio aplicados al Evaluador');
+    showToast('Configuración aplicada al Evaluador');
   };
 
   return (

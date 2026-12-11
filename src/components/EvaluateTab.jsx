@@ -1,20 +1,22 @@
 import React, { useState, useMemo } from 'react';
 import {
   Truck,
+  Megaphone,
+  Package,
   ShieldAlert,
   Landmark,
   Building2,
+  Tag,
   Sparkles,
   Save,
   RotateCcw,
-  ChevronDown,
-  ChevronUp,
   ArrowRight,
   SlidersHorizontal,
   CheckCircle2,
   AlertTriangle,
   XCircle,
-  Tag,
+  Sprout,
+  Briefcase,
 } from 'lucide-react';
 import NumericInput from './NumericInput';
 import CostBreakdownChart from './CostBreakdownChart';
@@ -55,35 +57,86 @@ function getSemaforoStyles(status) {
   };
 }
 
-function DetailRow({ title, subtitle, icon: Icon, value, valueColor = 'text-slate-200', children }) {
-  const [open, setOpen] = useState(false);
+function ToggleSwitch({ checked, onToggle, id, activeColor = 'bg-emerald-500' }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#121821] overflow-hidden">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left active:bg-white/[0.03]"
-      >
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-slate-300">
+    <button
+      id={id}
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={onToggle}
+      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
+        checked ? activeColor : 'bg-slate-700'
+      }`}
+    >
+      <span
+        className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+          checked ? 'translate-x-6' : 'translate-x-1'
+        }`}
+      />
+    </button>
+  );
+}
+
+function CostSwitchCard({
+  id,
+  icon: Icon,
+  title,
+  onLabel,
+  offLabel,
+  checked,
+  onToggle,
+  amountLabel,
+  activeColor = 'bg-emerald-500',
+  amountColor = 'text-slate-200',
+  children,
+}) {
+  return (
+    <div
+      className={`rounded-2xl border transition-colors overflow-hidden ${
+        checked
+          ? 'border-white/15 bg-[#121821]'
+          : 'border-white/7 bg-[#10161e]/80'
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2.5 px-3.5 py-3">
+        <div
+          onClick={onToggle}
+          className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none"
+        >
+          <div
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+              checked ? 'bg-white/10 text-slate-100' : 'bg-white/[0.04] text-slate-500'
+            }`}
+          >
             <Icon className="h-4 w-4" />
           </div>
           <div className="min-w-0">
             <div className="truncate text-[13px] font-bold text-slate-100">{title}</div>
-            {subtitle && <div className="truncate text-[11px] text-slate-400">{subtitle}</div>}
+            <div
+              className={`truncate text-[11px] ${
+                checked ? 'text-slate-300' : 'text-emerald-400/90 font-medium'
+              }`}
+            >
+              {checked ? onLabel : offLabel}
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <span className={`text-xs font-bold font-num ${valueColor}`}>{value}</span>
-          {open ? (
-            <ChevronUp className="h-4 w-4 text-slate-400" />
-          ) : (
-            <ChevronDown className="h-4 w-4 text-slate-400" />
-          )}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <span
+            className={`text-xs font-bold font-num ${
+              checked ? amountColor : 'text-slate-500'
+            }`}
+          >
+            {checked ? amountLabel : 'S/ 0.00'}
+          </span>
+          <ToggleSwitch id={id} checked={checked} onToggle={onToggle} activeColor={activeColor} />
         </div>
-      </button>
-      {open && (
-        <div className="border-t border-white/8 px-3.5 pb-4 pt-3.5 space-y-3">{children}</div>
+      </div>
+      {checked && children && (
+        <div className="border-t border-white/8 px-3.5 pb-3.5 pt-3 space-y-3 bg-[#0f151e]">
+          {children}
+        </div>
       )}
     </div>
   );
@@ -108,7 +161,6 @@ export default function EvaluateTab({
     onChangeProduct({ ...product, [field]: value });
   };
 
-  // Al cambiar entre "Por Caja/Lote" y "Por Unidad", convertimos automáticamente el monto
   const handleSwitchModoCompra = (nextMode) => {
     if (product.modoCompra === nextMode) return;
     const qty = Math.max(1, toNumber(product.cantidadUnidadesLote, 1));
@@ -131,7 +183,43 @@ export default function EvaluateTab({
     }
   };
 
-  // Chips de precio sugerido instantáneo (20%, 25%, 30%)
+  // Presets de 1 toque: Recién inicio (Informal / Orgánico) vs Formal (SUNAT / Ads)
+  const applyBusinessPreset = (preset) => {
+    if (preset === 'inicio') {
+      onChangeProduct({
+        ...product,
+        asumeDelivery: false,
+        incluirPublicidad: false,
+        incluirEmpaque: true,
+        modalidadPago: 'PREPAGO',
+        porcentajePasarela: '0',
+        incluirMerma: false,
+        esFormal: false,
+        incluirGastosFijos: false,
+      });
+    } else {
+      onChangeProduct({
+        ...product,
+        asumeDelivery: true,
+        incluirPublicidad: true,
+        incluirEmpaque: true,
+        modalidadPago: 'CONTRAENTREGA',
+        incluirMerma: true,
+        esFormal: true,
+        regimen:
+          product.regimen && product.regimen !== 'INFORMAL'
+            ? product.regimen
+            : settings.regimenDefault || 'MYPE',
+        incluirGastosFijos: true,
+      });
+    }
+  };
+
+  const isInicioProfile =
+    !result.esFormal && !result.incluirPublicidad && !result.asumeDelivery;
+  const isFormalProfile =
+    result.esFormal && result.incluirPublicidad && result.asumeDelivery;
+
   const quickSuggestions = useMemo(() => {
     return [20, 25, 30].map((pct) => ({
       pct,
@@ -180,7 +268,6 @@ export default function EvaluateTab({
             </div>
           </div>
 
-          {/* Ganancia y Margen siempre visibles */}
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-xl bg-[#121821] border border-white/8 px-3 py-2">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
@@ -208,9 +295,8 @@ export default function EvaluateTab({
       </header>
 
       <main className="px-4 pt-3.5 space-y-3.5">
-        {/* ==================== BLOQUE RÁPIDO: COMPRA (CAJA) + VENTA (PVP) ==================== */}
+        {/* ==================== 1. COMPRA (CAJA) + VENTA (PVP) ==================== */}
         <section className="rounded-2xl border border-white/12 bg-[#121821] p-4 space-y-3.5">
-          {/* Nombre opcional en 1 sola línea discreta */}
           <input
             id="product-name-input"
             type="text"
@@ -220,7 +306,7 @@ export default function EvaluateTab({
             className="w-full min-h-[42px] rounded-xl border border-white/10 bg-[#0d131b] px-3 text-sm font-semibold text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
           />
 
-          {/* Selector Por Caja/Lote vs Por Unidad + S/ o USD */}
+          {/* Por Caja/Lote vs Por Unidad + S/ o USD */}
           <div className="flex items-center justify-between gap-2">
             <div className="grid grid-cols-2 rounded-xl bg-[#0d131b] p-1 border border-white/10 flex-1">
               <button
@@ -263,12 +349,11 @@ export default function EvaluateTab({
             </div>
           </div>
 
-          {/* 2 Inputs principales de compra */}
           <div className="grid grid-cols-2 gap-3">
             {isLote ? (
               <NumericInput
                 id="costo-lote-input"
-                label="Precio total de la caja"
+                label="Precio total caja"
                 value={product.costoLoteInput}
                 onChange={(val) => updateField('costoLoteInput', val)}
                 prefix={currPrefix}
@@ -307,7 +392,6 @@ export default function EvaluateTab({
             />
           )}
 
-          {/* Resumen instantáneo del costo unitario / total caja */}
           <div className="flex items-center justify-between gap-2 rounded-xl bg-sky-500/10 border border-sky-500/25 px-3.5 py-2.5">
             <span className="text-xs font-semibold text-sky-200">
               {isLote ? 'Cada unidad te sale a:' : 'Total de la caja:'}
@@ -319,11 +403,11 @@ export default function EvaluateTab({
             </span>
           </div>
 
-          {/* Input 3: Precio de Venta (PVP) + Sugeridos en 1 toque */}
+          {/* Precio de venta + sugeridos en 1 toque */}
           <div className="pt-1 border-t border-white/8 space-y-2.5">
             <NumericInput
               id="precio-venta-input"
-              label="¿A cuánto lo vendes? (Precio al cliente)"
+              label="¿A cuánto lo vendes? (PVP al cliente)"
               hint={
                 result.descuentoUnitario > 0
                   ? `Real: ${formatPEN(result.ingresoReal)}`
@@ -333,13 +417,12 @@ export default function EvaluateTab({
               onChange={(val) => updateField('precioVenta', val)}
               prefix="S/"
               highlight
-              placeholder="99"
+              placeholder="59"
             />
 
-            {/* Sugeridos instantáneos según margen deseado */}
             <div>
               <div className="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
-                <span>Toca un margen para llenar el PVP sugerido:</span>
+                <span>Sugerido según tus switches activos:</span>
                 <button
                   id="open-suggested-price-btn"
                   type="button"
@@ -369,73 +452,9 @@ export default function EvaluateTab({
               </div>
             </div>
           </div>
-
-          {/* 3 Toggles rápidos de 1 toque para lo que más cambia el margen en Perú */}
-          <div className="grid grid-cols-3 gap-1.5 pt-1 border-t border-white/8">
-            <button
-              type="button"
-              onClick={() =>
-                updateField(
-                  'modalidadPago',
-                  product.modalidadPago === 'CONTRAENTREGA' ? 'PREPAGO' : 'CONTRAENTREGA'
-                )
-              }
-              className={`rounded-xl border px-2 py-2 text-center transition-colors ${
-                product.modalidadPago === 'CONTRAENTREGA'
-                  ? 'border-rose-500/40 bg-rose-500/12 text-rose-300'
-                  : 'border-emerald-500/35 bg-emerald-500/12 text-emerald-300'
-              }`}
-            >
-              <div className="text-[10px] font-semibold opacity-80">Cobro</div>
-              <div className="text-[11px] font-extrabold truncate">
-                {product.modalidadPago === 'CONTRAENTREGA' ? 'Contraentrega' : 'Yape / Plin'}
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() =>
-                updateField(
-                  'deliveryAsumidoUnit',
-                  toNumber(product.deliveryAsumidoUnit) > 0 ? '0' : '10'
-                )
-              }
-              className={`rounded-xl border px-2 py-2 text-center transition-colors ${
-                toNumber(product.deliveryAsumidoUnit) === 0
-                  ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-300'
-                  : 'border-orange-500/35 bg-orange-500/12 text-orange-300'
-              }`}
-            >
-              <div className="text-[10px] font-semibold opacity-80">Delivery</div>
-              <div className="text-[11px] font-extrabold truncate font-num">
-                {toNumber(product.deliveryAsumidoUnit) === 0
-                  ? 'Paga cliente'
-                  : `Asumo S/ ${toNumber(product.deliveryAsumidoUnit)}`}
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => updateField('conFactura', !product.conFactura)}
-              className={`rounded-xl border px-2 py-2 text-center transition-colors ${
-                product.conFactura
-                  ? 'border-amber-400/40 bg-amber-400/12 text-amber-300'
-                  : 'border-white/12 bg-[#0d131b] text-slate-300'
-              }`}
-            >
-              <div className="text-[10px] font-semibold opacity-80">{result.regimen}</div>
-              <div className="text-[11px] font-extrabold truncate">
-                {product.regimen === 'NRUS'
-                  ? `Cuota S/ ${result.cuotaNrus}`
-                  : product.conFactura
-                  ? 'Con factura'
-                  : 'Sin factura'}
-              </div>
-            </button>
-          </div>
         </section>
 
-        {/* ==================== RESULTADO INMEDIATO (SEMÁFORO + CAJA) ==================== */}
+        {/* ==================== 2. RESULTADO INMEDIATO ==================== */}
         <section id="results-panel" className="space-y-3">
           <div className={`rounded-2xl border p-4 ${sem.cardBg}`}>
             <div className="flex items-center justify-between gap-3">
@@ -449,7 +468,10 @@ export default function EvaluateTab({
                   <div className={`text-xl font-extrabold leading-tight ${sem.text}`}>
                     {result.semaforo.label}
                   </div>
-                  <div className="text-xs text-slate-300">{result.semaforo.sublabel}</div>
+                  <div className="text-xs text-slate-300">
+                    {result.esFormal ? `Formal (${result.regimen})` : 'Sin RUC (Recién inicio)'} ·{' '}
+                    {result.incluirPublicidad ? 'Con Ads' : 'Orgánico'}
+                  </div>
                 </div>
               </div>
               <div className="text-right font-num">
@@ -493,11 +515,10 @@ export default function EvaluateTab({
             </div>
           </div>
 
-          {/* 4 KPIs de la caja */}
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-2xl border border-white/10 bg-[#121821] p-3.5">
               <div className="text-[11px] font-semibold text-slate-400">
-                Ganancia total ({result.cantidadUnidadesLote || 1} und)
+                Ganancia caja ({result.cantidadUnidadesLote || 1} und)
               </div>
               <div className={`mt-1 text-xl font-extrabold font-num ${sem.text}`}>
                 {formatPEN(result.gananciaTotalLote, 0)}
@@ -529,9 +550,7 @@ export default function EvaluateTab({
                   : 'Inviable'}
               </div>
               <div className="mt-0.5 text-[11px] text-slate-400 font-num">
-                {result.puntoEquilibrioUnidades !== null
-                  ? `De ${result.cantidadUnidadesLote || 1} und totales`
-                  : 'No cubre costos'}
+                De {result.cantidadUnidadesLote || 1} und totales
               </div>
             </div>
 
@@ -547,195 +566,205 @@ export default function EvaluateTab({
           </div>
         </section>
 
-        {/* ==================== AJUSTE FINO DE COSTOS (COLAPSADOS POR DEFECTO) ==================== */}
+        {/* ==================== 3. INTERRUPTORES ON/OFF INTUITIVOS ==================== */}
         <section className="space-y-2.5">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Ajustar costos detallados (toca para editar)
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Activa solo lo que pagas tú
             </h2>
           </div>
 
-          {/* 1. Flete de caja + Descuento + Categoría */}
-          <DetailRow
-            title="Flete de compra y Descuento"
-            subtitle={`Flete caja ${formatPEN(result.fleteTotalLote)} · Desc. ${formatPEN(result.descuentoUnitario)}`}
-            icon={Tag}
-            value={
-              result.fleteCompraUnit + result.descuentoUnitario > 0
-                ? `-${formatPEN(result.fleteCompraUnit + result.descuentoUnitario)}/u`
-                : 'S/ 0.00'
-            }
-            valueColor="text-sky-400"
-          >
-            <div className="grid grid-cols-2 gap-3">
-              <NumericInput
-                id="flete-lote-input"
-                label="Flete total caja"
-                value={product.fleteTotalLote}
-                onChange={(val) => updateField('fleteTotalLote', val)}
-                prefix="S/"
-              />
-              <NumericInput
-                id="descuento-input"
-                label="Descuento al cliente"
-                value={product.descuentoUnitario}
-                onChange={(val) => updateField('descuentoUnitario', val)}
-                prefix="S/"
-              />
-            </div>
-            <input
-              id="product-category-input"
-              type="text"
-              value={product.categoria || ''}
-              onChange={(e) => updateField('categoria', e.target.value)}
-              placeholder="Categoría (opcional, ej. Hogar, Tech)"
-              className="w-full min-h-[44px] rounded-xl border border-white/12 bg-[#0d131b] px-3 text-xs font-medium text-slate-200 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
-            />
-          </DetailRow>
-
-          {/* 2. Venta, Delivery y Ads */}
-          <DetailRow
-            title="Delivery, Empaque, Pasarela y Ads"
-            subtitle={`Deliv. ${formatPEN(result.deliveryAsumidoUnit)} · CPA ${formatPEN(result.cpaPublicidadUnit)} · Emp. ${formatPEN(result.empaqueUnit)}`}
-            icon={Truck}
-            value={`-${formatPEN(result.totalVariablesVenta)}`}
-            valueColor="text-orange-400"
-          >
-            <div className="grid grid-cols-2 gap-3">
-              <NumericInput
-                id="empaque-input"
-                label="Empaque unit."
-                value={product.empaqueUnit}
-                onChange={(val) => updateField('empaqueUnit', val)}
-                prefix="S/"
-              />
-              <NumericInput
-                id="delivery-input"
-                label="Delivery asumido"
-                value={product.deliveryAsumidoUnit}
-                onChange={(val) => updateField('deliveryAsumidoUnit', val)}
-                prefix="S/"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <NumericInput
-                id="pasarela-input"
-                label="Pasarela (%)"
-                hint="× 1.18 IGV"
-                value={product.porcentajePasarela}
-                onChange={(val) => updateField('porcentajePasarela', val)}
-                suffix="%"
-              />
-              <NumericInput
-                id="cpa-input"
-                label="CPA Publicidad"
-                value={product.cpaPublicidadUnit}
-                onChange={(val) => updateField('cpaPublicidadUnit', val)}
-                prefix="S/"
-              />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => updateField('porcentajePasarela', '0')}
-                  className="rounded-lg border border-white/10 bg-[#0d131b] px-2.5 py-1 text-[11px] text-slate-300"
-                >
-                  0% Yape/Plin
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateField('porcentajePasarela', '3.99')}
-                  className="rounded-lg border border-white/10 bg-[#0d131b] px-2.5 py-1 text-[11px] text-slate-300"
-                >
-                  3.99% Tarjeta
-                </button>
-              </div>
-              <span className="text-slate-400 font-num">
-                Comisión: {formatPEN(result.comisionCobro)}
-              </span>
-            </div>
-          </DetailRow>
-
-          {/* 3. Costos Ocultos */}
-          <DetailRow
-            title="Costos Ocultos (Rechazo y Merma)"
-            subtitle={
-              product.modalidadPago === 'CONTRAENTREGA'
-                ? `Rechazo ${result.tasaRechazoPct}% (+${formatPEN(result.sobrecostoRechazo)}) · Merma ${result.porcentajeMerma}%`
-                : `Prepago (0% rechazo) · Merma ${result.porcentajeMerma}%`
-            }
-            icon={ShieldAlert}
-            value={`-${formatPEN(result.totalCostosOcultos)}`}
-            valueColor="text-rose-400"
-          >
-            <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#0d131b] p-1 border border-white/10">
-              <button
-                id="btn-pago-prepago"
-                type="button"
-                onClick={() => updateField('modalidadPago', 'PREPAGO')}
-                className={`min-h-[40px] rounded-lg text-xs font-bold ${
-                  product.modalidadPago === 'PREPAGO'
+          {/* Perfiles rápidos de 1 toque: Informal/Inicio vs Formal */}
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              id="preset-inicio-btn"
+              type="button"
+              onClick={() => applyBusinessPreset('inicio')}
+              className={`flex items-center gap-2 rounded-2xl border p-3 text-left transition-colors active:scale-[0.98] ${
+                isInicioProfile
+                  ? 'border-emerald-500/50 bg-emerald-500/12'
+                  : 'border-white/10 bg-[#121821]'
+              }`}
+            >
+              <div
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                  isInicioProfile
                     ? 'bg-emerald-500 text-slate-950'
-                    : 'text-slate-400'
+                    : 'bg-white/6 text-emerald-400'
                 }`}
               >
-                Prepago (Yape/Plin)
-              </button>
-              <button
-                id="btn-pago-contraentrega"
-                type="button"
-                onClick={() => updateField('modalidadPago', 'CONTRAENTREGA')}
-                className={`min-h-[40px] rounded-lg text-xs font-bold ${
-                  product.modalidadPago === 'CONTRAENTREGA'
-                    ? 'bg-rose-500 text-white'
-                    : 'text-slate-400'
-                }`}
-              >
-                Contraentrega
-              </button>
-            </div>
-
-            {product.modalidadPago === 'CONTRAENTREGA' && (
-              <div className="grid grid-cols-2 gap-3">
-                <NumericInput
-                  id="tasa-rechazo-input"
-                  label="Tasa rechazo"
-                  value={product.tasaRechazoPct}
-                  onChange={(val) => updateField('tasaRechazoPct', val)}
-                  suffix="%"
-                />
-                <NumericInput
-                  id="costo-retorno-input"
-                  label="Retorno courier"
-                  value={product.costoRetornoCourier}
-                  onChange={(val) => updateField('costoRetornoCourier', val)}
-                  prefix="S/"
-                />
+                <Sprout className="h-4 w-4" />
               </div>
-            )}
+              <div className="min-w-0">
+                <div className="text-xs font-extrabold text-slate-100 leading-tight">
+                  Recién inicio
+                </div>
+                <div className="text-[10px] text-slate-400 leading-tight mt-0.5">
+                  Sin RUC · TikTok orgánico · Cliente paga envío
+                </div>
+              </div>
+            </button>
 
+            <button
+              id="preset-formal-btn"
+              type="button"
+              onClick={() => applyBusinessPreset('formal')}
+              className={`flex items-center gap-2 rounded-2xl border p-3 text-left transition-colors active:scale-[0.98] ${
+                isFormalProfile
+                  ? 'border-amber-400/50 bg-amber-400/12'
+                  : 'border-white/10 bg-[#121821]'
+              }`}
+            >
+              <div
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                  isFormalProfile
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'bg-white/6 text-amber-400'
+                }`}
+              >
+                <Briefcase className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-extrabold text-slate-100 leading-tight">
+                  Formal + Ads
+                </div>
+                <div className="text-[10px] text-slate-400 leading-tight mt-0.5">
+                  SUNAT · Ads pagados · Delivery y Contraentrega
+                </div>
+              </div>
+            </button>
+          </div>
+
+          {/* SWITCH 1: ENVÍO / DELIVERY */}
+          <CostSwitchCard
+            id="switch-delivery"
+            icon={Truck}
+            title="Envío / Delivery"
+            onLabel="Yo asumo el envío (Envío gratis)"
+            offLabel="Cliente paga su envío"
+            checked={result.asumeDelivery}
+            onToggle={() => updateField('asumeDelivery', !result.asumeDelivery)}
+            amountLabel={`-${formatPEN(result.deliveryAsumidoUnit)}`}
+            amountColor="text-orange-400"
+            activeColor="bg-orange-500"
+          >
             <NumericInput
-              id="merma-input"
-              label="Reserva merma / garantía (%)"
-              hint={`= ${formatPEN(result.reservaMermaGarantia)}/und`}
-              value={product.porcentajeMerma}
-              onChange={(val) => updateField('porcentajeMerma', val)}
-              suffix="%"
+              id="delivery-input"
+              label="Costo de delivery que asumes"
+              value={product.deliveryAsumidoUnit}
+              onChange={(val) => updateField('deliveryAsumidoUnit', val)}
+              prefix="S/"
             />
-          </DetailRow>
+            <div className="grid grid-cols-4 gap-1.5">
+              {[8, 10, 12, 15].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => updateField('deliveryAsumidoUnit', String(v))}
+                  className={`rounded-lg py-1.5 text-xs font-bold font-num border ${
+                    toNumber(product.deliveryAsumidoUnit) === v
+                      ? 'border-orange-400 bg-orange-500/20 text-orange-300'
+                      : 'border-white/10 bg-[#0d131b] text-slate-400'
+                  }`}
+                >
+                  S/ {v}
+                </button>
+              ))}
+            </div>
+          </CostSwitchCard>
 
-          {/* 4. Impuestos Perú */}
-          <DetailRow
-            title={`Impuestos SUNAT (${result.regimen})`}
-            subtitle={
-              product.regimen === 'NRUS'
-                ? `Cuota S/ ${result.cuotaNrus} ÷ ${result.metaUnidadesMensuales} und`
-                : `IGV pagar ${formatPEN(result.igvPorPagar)} + Renta ${formatPEN(result.rentaMensual)}`
-            }
+          {/* SWITCH 2: PUBLICIDAD (TIKTOK ORGÁNICO VS ADS PAGADOS) */}
+          <CostSwitchCard
+            id="switch-publicidad"
+            icon={Megaphone}
+            title="Publicidad pagada (Ads)"
+            onLabel="Pauta en Meta / TikTok Ads"
+            offLabel="Orgánico (TikTok / Reels propio)"
+            checked={result.incluirPublicidad}
+            onToggle={() => updateField('incluirPublicidad', !result.incluirPublicidad)}
+            amountLabel={`-${formatPEN(result.cpaPublicidadUnit)}`}
+            amountColor="text-orange-400"
+            activeColor="bg-orange-500"
+          >
+            <NumericInput
+              id="cpa-input"
+              label="Costo por venta en anuncios (CPA)"
+              value={product.cpaPublicidadUnit}
+              onChange={(val) => updateField('cpaPublicidadUnit', val)}
+              prefix="S/"
+            />
+            <div className="grid grid-cols-4 gap-1.5">
+              {[8, 12, 18, 25].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => updateField('cpaPublicidadUnit', String(v))}
+                  className={`rounded-lg py-1.5 text-xs font-bold font-num border ${
+                    toNumber(product.cpaPublicidadUnit) === v
+                      ? 'border-orange-400 bg-orange-500/20 text-orange-300'
+                      : 'border-white/10 bg-[#0d131b] text-slate-400'
+                  }`}
+                >
+                  S/ {v}
+                </button>
+              ))}
+            </div>
+          </CostSwitchCard>
+
+          {/* SWITCH 3: EMPAQUE ADICIONAL */}
+          <CostSwitchCard
+            id="switch-empaque"
+            icon={Package}
+            title="Empaque adicional"
+            onLabel="Bolsa, caja, cinta o sticker"
+            offLabel="Sin empaque extra"
+            checked={result.incluirEmpaque}
+            onToggle={() => updateField('incluirEmpaque', !result.incluirEmpaque)}
+            amountLabel={`-${formatPEN(result.empaqueUnit)}`}
+            amountColor="text-orange-300"
+            activeColor="bg-sky-500"
+          >
+            <NumericInput
+              id="empaque-input"
+              label="Costo de empaque por pedido"
+              value={product.empaqueUnit}
+              onChange={(val) => updateField('empaqueUnit', val)}
+              prefix="S/"
+            />
+            <div className="grid grid-cols-4 gap-1.5">
+              {[1, 2, 3, 5].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => updateField('empaqueUnit', String(v))}
+                  className={`rounded-lg py-1.5 text-xs font-bold font-num border ${
+                    toNumber(product.empaqueUnit) === v
+                      ? 'border-sky-400 bg-sky-500/20 text-sky-300'
+                      : 'border-white/10 bg-[#0d131b] text-slate-400'
+                  }`}
+                >
+                  S/ {v}
+                </button>
+              ))}
+            </div>
+          </CostSwitchCard>
+
+          {/* SWITCH 4: IMPUESTOS PERÚ (SIN RUC VS FORMAL SUNAT) */}
+          <CostSwitchCard
+            id="switch-formal"
             icon={Landmark}
-            value={`-${formatPEN(result.impuestoUnit)}`}
-            valueColor="text-amber-400"
+            title="Impuestos (SUNAT)"
+            onLabel={
+              result.regimen === 'NRUS'
+                ? `Formal · NRUS (S/ ${result.cuotaNrus}/mes)`
+                : `Formal · ${result.regimen} (${result.conFactura ? 'Con factura' : 'Sin factura'})`
+            }
+            offLabel="Sin RUC (Recién inicio — Informal)"
+            checked={result.esFormal}
+            onToggle={() => updateField('esFormal', !result.esFormal)}
+            amountLabel={`-${formatPEN(result.impuestoUnit)}`}
+            amountColor="text-amber-400"
+            activeColor="bg-amber-400"
           >
             <div className="grid grid-cols-4 gap-1.5">
               {TAX_REGIMES.map((r) => (
@@ -744,8 +773,8 @@ export default function EvaluateTab({
                   id={`regime-btn-${r.id}`}
                   type="button"
                   onClick={() => updateField('regimen', r.id)}
-                  className={`min-h-[40px] rounded-xl text-xs font-bold border ${
-                    product.regimen === r.id
+                  className={`min-h-[38px] rounded-xl text-xs font-bold border ${
+                    result.regimen === r.id
                       ? 'border-amber-400 bg-amber-400 text-slate-950'
                       : 'border-white/10 bg-[#0d131b] text-slate-300'
                   }`}
@@ -755,9 +784,14 @@ export default function EvaluateTab({
               ))}
             </div>
 
-            {product.regimen === 'NRUS' ? (
+            {result.regimen === 'NRUS' ? (
               <div className="flex items-center justify-between rounded-xl bg-[#0d131b] p-3 border border-white/8">
-                <span className="text-xs font-semibold text-slate-200">Cuota mensual NRUS</span>
+                <div>
+                  <div className="text-xs font-semibold text-slate-200">Cuota mensual NRUS</div>
+                  <div className="text-[11px] text-slate-400">
+                    ÷ {result.metaUnidadesMensuales} und/mes
+                  </div>
+                </div>
                 <div className="flex gap-1.5">
                   {[20, 50].map((cuota) => (
                     <button
@@ -776,8 +810,8 @@ export default function EvaluateTab({
                 </div>
               </div>
             ) : (
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between rounded-xl bg-[#0d131b] p-3 border border-white/10">
+              <>
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-[#0d131b] p-3 border border-white/10">
                   <div>
                     <div className="text-xs font-bold text-slate-100">
                       ¿El proveedor me da factura?
@@ -788,53 +822,216 @@ export default function EvaluateTab({
                         : 'Sin factura: pagas IGV íntegro'}
                     </div>
                   </div>
-                  <button
+                  <ToggleSwitch
                     id="switch-con-factura"
-                    type="button"
-                    role="switch"
-                    aria-checked={Boolean(product.conFactura)}
-                    onClick={() => updateField('conFactura', !product.conFactura)}
-                    className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full transition-colors ${
-                      product.conFactura ? 'bg-emerald-500' : 'bg-slate-700'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-6 w-6 transform rounded-full bg-white transition-transform ${
-                        product.conFactura ? 'translate-x-7' : 'translate-x-1'
-                      }`}
-                    />
-                  </button>
+                    checked={Boolean(product.conFactura)}
+                    onToggle={() => updateField('conFactura', !product.conFactura)}
+                  />
+                </div>
+                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#0d131b] p-2.5 text-center border border-white/8 font-num">
+                  <div>
+                    <div className="text-[10px] text-slate-400">IGV venta</div>
+                    <div className="text-xs font-bold">{formatPEN(result.igvVenta)}</div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-slate-400">IGV a pagar</div>
+                    <div className="text-xs font-bold text-amber-300">
+                      {formatPEN(result.igvPorPagar)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-[10px] text-slate-400">
+                      Renta {(result.tasaRenta * 100).toFixed(1)}%
+                    </div>
+                    <div className="text-xs font-bold text-amber-300">
+                      {formatPEN(result.rentaMensual)}
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </CostSwitchCard>
+
+          {/* SWITCH 5: CONTRAENTREGA, PASARELA Y MERMA */}
+          <div className="rounded-2xl border border-white/10 bg-[#121821] p-3.5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-rose-400">
+                  <ShieldAlert className="h-4 w-4" />
+                </div>
+                <div>
+                  <div className="text-[13px] font-bold text-slate-100">
+                    Modalidad de cobro y riesgos
+                  </div>
+                  <div className="text-[11px] text-slate-400">
+                    {result.modalidadPago === 'CONTRAENTREGA'
+                      ? `Contraentrega (${result.tasaRechazoPct}% rechazo)`
+                      : 'Prepago Yape / Plin (0% rechazo)'}
+                  </div>
+                </div>
+              </div>
+              <span className="text-xs font-bold font-num text-rose-400">
+                {result.totalCostosOcultos + result.comisionCobro > 0
+                  ? `-${formatPEN(result.totalCostosOcultos + result.comisionCobro)}`
+                  : 'S/ 0.00'}
+              </span>
+            </div>
+
+            {/* Selector rápido Prepago vs Contraentrega */}
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#0d131b] p-1 border border-white/10">
+              <button
+                id="btn-pago-prepago"
+                type="button"
+                onClick={() => updateField('modalidadPago', 'PREPAGO')}
+                className={`min-h-[38px] rounded-lg text-xs font-bold ${
+                  product.modalidadPago !== 'CONTRAENTREGA'
+                    ? 'bg-emerald-500 text-slate-950'
+                    : 'text-slate-400'
+                }`}
+              >
+                Yape / Plin (Prepago)
+              </button>
+              <button
+                id="btn-pago-contraentrega"
+                type="button"
+                onClick={() => updateField('modalidadPago', 'CONTRAENTREGA')}
+                className={`min-h-[38px] rounded-lg text-xs font-bold ${
+                  product.modalidadPago === 'CONTRAENTREGA'
+                    ? 'bg-rose-500 text-white'
+                    : 'text-slate-400'
+                }`}
+              >
+                Contraentrega
+              </button>
+            </div>
+
+            {product.modalidadPago === 'CONTRAENTREGA' && (
+              <div className="space-y-2.5 rounded-xl border border-rose-500/25 bg-rose-500/[0.06] p-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <NumericInput
+                    id="tasa-rechazo-input"
+                    label="Tasa rechazo"
+                    value={product.tasaRechazoPct}
+                    onChange={(val) => updateField('tasaRechazoPct', val)}
+                    suffix="%"
+                  />
+                  <NumericInput
+                    id="costo-retorno-input"
+                    label="Retorno courier"
+                    value={product.costoRetornoCourier}
+                    onChange={(val) => updateField('costoRetornoCourier', val)}
+                    prefix="S/"
+                  />
+                </div>
+                <div className="flex justify-between text-xs">
+                  <span className="text-rose-200/80">Sobrecosto real por venta efectiva</span>
+                  <span className="font-bold text-rose-400 font-num">
+                    +{formatPEN(result.sobrecostoRechazo)}/und
+                  </span>
                 </div>
               </div>
             )}
-          </DetailRow>
 
-          {/* 5. Gastos fijos prorrateados */}
-          <div className="rounded-2xl border border-white/10 bg-[#121821] px-3.5 py-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-slate-300">
-                <Building2 className="h-4 w-4" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[13px] font-bold text-slate-100">Gastos Fijos Prorrateados</div>
-                <div className="text-[11px] text-slate-400 font-num">
-                  {formatPEN(result.totalGastosFijosMensuales)} ÷ {result.metaUnidadesMensuales} und
+            {/* Pasarela tarjeta + Switch Merma */}
+            <div className="grid grid-cols-2 gap-2 pt-1 border-t border-white/8">
+              <button
+                type="button"
+                onClick={() =>
+                  updateField(
+                    'porcentajePasarela',
+                    toNumber(product.porcentajePasarela) > 0 ? '0' : '3.99'
+                  )
+                }
+                className={`rounded-xl border px-2.5 py-2 text-left transition-colors ${
+                  toNumber(product.porcentajePasarela) > 0
+                    ? 'border-orange-500/40 bg-orange-500/12'
+                    : 'border-white/10 bg-[#0d131b]'
+                }`}
+              >
+                <div className="text-[10px] text-slate-400">Pasarela tarjeta</div>
+                <div className="text-xs font-bold text-slate-100 font-num">
+                  {toNumber(product.porcentajePasarela) > 0
+                    ? `${product.porcentajePasarela}% (-${formatPEN(result.comisionCobro)})`
+                    : '0% (Yape/Efectivo)'}
                 </div>
-              </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => updateField('incluirMerma', !result.incluirMerma)}
+                className={`rounded-xl border px-2.5 py-2 text-left transition-colors ${
+                  result.incluirMerma
+                    ? 'border-rose-500/40 bg-rose-500/12'
+                    : 'border-white/10 bg-[#0d131b]'
+                }`}
+              >
+                <div className="text-[10px] text-slate-400">Reserva merma / garantía</div>
+                <div className="text-xs font-bold text-slate-100 font-num">
+                  {result.incluirMerma
+                    ? `${product.porcentajeMerma || 3}% (-${formatPEN(result.reservaMermaGarantia)})`
+                    : 'Desactivada (0%)'}
+                </div>
+              </button>
             </div>
-            <div className="text-right shrink-0">
-              <div className="text-xs font-bold text-slate-200 font-num">
-                -{formatPEN(result.gastoFijoUnit)}
-              </div>
+          </div>
+
+          {/* SWITCH 6: GASTOS FIJOS PRORRATEADOS */}
+          <CostSwitchCard
+            id="switch-gastos-fijos"
+            icon={Building2}
+            title="Gastos fijos del negocio"
+            onLabel={`${formatPEN(result.totalGastosFijosMensuales)} ÷ ${result.metaUnidadesMensuales} und`}
+            offLabel="No prorratear (inicio desde casa)"
+            checked={result.incluirGastosFijos}
+            onToggle={() => updateField('incluirGastosFijos', !result.incluirGastosFijos)}
+            amountLabel={`-${formatPEN(result.gastoFijoUnit)}`}
+            amountColor="text-slate-200"
+            activeColor="bg-slate-400"
+          >
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-400">
+                Configurados en Ajustes (internet, herramientas, sueldo)
+              </span>
               <button
                 type="button"
                 onClick={onGoToSettings}
-                className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-400"
+                className="inline-flex items-center gap-0.5 font-bold text-emerald-400 shrink-0 ml-2"
               >
                 Editar <ArrowRight className="h-3 w-3" />
               </button>
             </div>
-          </div>
+          </CostSwitchCard>
+
+          {/* SWITCH 7: FLETE DE COMPRA Y DESCUENTO */}
+          <CostSwitchCard
+            id="switch-extras-compra"
+            icon={Tag}
+            title="Flete de caja y Descuento"
+            onLabel={`Flete ${formatPEN(result.fleteTotalLote)} · Desc. ${formatPEN(result.descuentoUnitario)}`}
+            offLabel="Sin flete adicional ni descuento"
+            checked={result.incluirExtrasCompra}
+            onToggle={() => updateField('incluirExtrasCompra', !result.incluirExtrasCompra)}
+            amountLabel={`-${formatPEN(result.fleteCompraUnit + result.descuentoUnitario)}`}
+            amountColor="text-sky-400"
+            activeColor="bg-sky-500"
+          >
+            <div className="grid grid-cols-2 gap-3">
+              <NumericInput
+                id="flete-lote-input"
+                label="Flete total caja"
+                value={product.fleteTotalLote}
+                onChange={(val) => updateField('fleteTotalLote', val)}
+                prefix="S/"
+              />
+              <NumericInput
+                id="descuento-input"
+                label="Descuento al cliente"
+                value={product.descuentoUnitario}
+                onChange={(val) => updateField('descuentoUnitario', val)}
+                prefix="S/"
+              />
+            </div>
+          </CostSwitchCard>
         </section>
 
         {/* ACCIONES Y GRÁFICO RECHARTS */}

@@ -190,7 +190,10 @@ export default function SavedTab({
                         {product.categoria}
                       </span>
                     )}
-                    <span className="rounded bg-white/5 px-1.5 py-0.5">{result.regimen}</span>
+                    <span className="rounded bg-white/5 px-1.5 py-0.5">{result.regimenLabel}</span>
+                    <span className="rounded bg-white/5 px-1.5 py-0.5">
+                      {result.incluirPublicidad ? 'Ads' : 'Orgánico'}
+                    </span>
                     <span className="rounded bg-white/5 px-1.5 py-0.5">
                       {result.modalidadPago === 'CONTRAENTREGA'
                         ? `Contraentrega (${result.tasaRechazoPct}%)`

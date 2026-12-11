@@ -59,7 +59,7 @@ export function exportProductsToCSV(products, settings) {
       r.modalidadPago === 'CONTRAENTREGA' ? r.tasaRechazoPct.toFixed(1) : '0.0',
       r.sobrecostoRechazo.toFixed(2),
       r.reservaMermaGarantia.toFixed(2),
-      r.regimen,
+      r.regimenLabel,
       r.conFactura ? 'Sí' : 'No',
       r.impuestoUnit.toFixed(2),
       r.gastoFijoUnit.toFixed(2),

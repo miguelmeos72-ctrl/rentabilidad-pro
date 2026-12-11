@@ -41,19 +41,29 @@ export function getTotalGastosFijos(settings) {
 }
 
 /**
- * Ejecuta los 6 bloques financieros exactos para e-commerce con delivery en Perú.
- * Soporta ingreso de compra por Caja/Lote (ej. S/ 1,224 x 36 und) o por Unidad (ej. S/ 34 c/u).
+ * Ejecuta los 6 bloques financieros exactos para e-commerce en Perú.
+ * Soporta interruptores ON/OFF (orgánico TikTok, cliente paga envío, sin empaque,
+ * sin RUC/informal, sin gastos fijos) conservando la precisión formal completa.
  */
 export function calculateProfitability(product, settings) {
+  // Flags de activación (por compatibilidad, undefined equivale a activo)
+  const asumeDelivery = product.asumeDelivery !== false;
+  const incluirPublicidad = product.incluirPublicidad !== false;
+  const incluirEmpaque = product.incluirEmpaque !== false;
+  const incluirMerma = product.incluirMerma !== false;
+  const esFormal = product.esFormal !== false && product.regimen !== 'INFORMAL';
+  const incluirGastosFijos = product.incluirGastosFijos !== false;
+  const incluirExtrasCompra = product.incluirExtrasCompra !== false;
+
   // 1. INGRESO REAL
   const precioVenta = Math.max(0, toNumber(product.precioVenta, 0));
-  const descuentoUnitario = Math.max(0, toNumber(product.descuentoUnitario, 0));
+  const descuentoUnitario = incluirExtrasCompra ? Math.max(0, toNumber(product.descuentoUnitario, 0)) : 0;
   const ingresoReal = Math.max(0, precioVenta - descuentoUnitario);
 
   // 2. COSTO LANDED (por Caja/Lote o por Unidad)
   const monedaCosto = product.monedaCosto === 'USD' ? 'USD' : 'PEN';
   const tipoCambio = Math.max(0.01, toNumber(product.tipoCambio ?? settings?.tipoCambio, 3.75));
-  const modoCompra = product.modoCompra === 'LOTE' ? 'LOTE' : 'UNIDAD';
+  const modoCompra = product.modoCompra === 'UNIDAD' ? 'UNIDAD' : 'LOTE';
   const cantidadUnidadesLote = Math.max(0, toNumber(product.cantidadUnidadesLote, 0));
 
   let costoCompraUnit = 0;
@@ -69,16 +79,16 @@ export function calculateProfitability(product, settings) {
     costoCompraLotePEN = costoCompraUnit * (cantidadUnidadesLote > 0 ? cantidadUnidadesLote : 1);
   }
 
-  const fleteTotalLote = Math.max(0, toNumber(product.fleteTotalLote, 0));
+  const fleteTotalLote = incluirExtrasCompra ? Math.max(0, toNumber(product.fleteTotalLote, 0)) : 0;
   const fleteCompraUnit = cantidadUnidadesLote > 0 ? fleteTotalLote / cantidadUnidadesLote : 0;
   const costoLanded = costoCompraUnit + fleteCompraUnit;
 
   // 3. COSTOS VARIABLES DE VENTA Y DELIVERY
-  const empaqueUnit = Math.max(0, toNumber(product.empaqueUnit, 0));
-  const deliveryAsumidoUnit = Math.max(0, toNumber(product.deliveryAsumidoUnit, 0));
+  const empaqueUnit = incluirEmpaque ? Math.max(0, toNumber(product.empaqueUnit, 0)) : 0;
+  const deliveryAsumidoUnit = asumeDelivery ? Math.max(0, toNumber(product.deliveryAsumidoUnit, 0)) : 0;
   const porcentajePasarela = Math.max(0, toNumber(product.porcentajePasarela, 0));
   const comisionCobro = ingresoReal * (porcentajePasarela / 100) * 1.18;
-  const cpaPublicidadUnit = Math.max(0, toNumber(product.cpaPublicidadUnit, 0));
+  const cpaPublicidadUnit = incluirPublicidad ? Math.max(0, toNumber(product.cpaPublicidadUnit, 0)) : 0;
   const totalVariablesVenta = empaqueUnit + deliveryAsumidoUnit + comisionCobro + cpaPublicidadUnit;
 
   // 4. COSTOS OCULTOS
@@ -91,13 +101,19 @@ export function calculateProfitability(product, settings) {
         (1 - tasaRechazoPct / 100)
       : 0;
 
-  const porcentajeMerma = Math.max(0, toNumber(product.porcentajeMerma, 3));
+  const porcentajeMerma = incluirMerma ? Math.max(0, toNumber(product.porcentajeMerma, 3)) : 0;
   const reservaMermaGarantia = costoLanded * (porcentajeMerma / 100);
   const totalCostosOcultos = sobrecostoRechazo + reservaMermaGarantia;
 
-  // 5. IMPUESTOS (PERÚ)
-  const regimen = product.regimen || settings?.regimenDefault || 'MYPE';
-  const conFactura = Boolean(product.conFactura);
+  // 5. IMPUESTOS (PERÚ - FORMAL O SIN RUC)
+  const regimen = esFormal
+    ? product.regimen && product.regimen !== 'INFORMAL'
+      ? product.regimen
+      : settings?.regimenDefault && settings.regimenDefault !== 'INFORMAL'
+      ? settings.regimenDefault
+      : 'MYPE'
+    : 'INFORMAL';
+  const conFactura = esFormal ? Boolean(product.conFactura) : false;
   const metaUnidadesMensuales = Math.max(1, toNumber(settings?.metaUnidadesMensuales, 100));
   const cuotaNrus = toNumber(product.cuotaNrus ?? settings?.cuotaNrus, 20) === 50 ? 50 : 20;
 
@@ -109,7 +125,9 @@ export function calculateProfitability(product, settings) {
   let impuestoUnit = 0;
   let tasaRenta = 0;
 
-  if (regimen === 'NRUS') {
+  if (!esFormal) {
+    impuestoUnit = 0;
+  } else if (regimen === 'NRUS') {
     impuestoUnit = cuotaNrus / metaUnidadesMensuales;
     rentaMensual = impuestoUnit;
   } else {
@@ -124,7 +142,10 @@ export function calculateProfitability(product, settings) {
 
   // 6. GASTOS FIJOS PRORRATEADOS
   const totalGastosFijosMensuales = getTotalGastosFijos(settings);
-  const gastoFijoUnit = metaUnidadesMensuales > 0 ? totalGastosFijosMensuales / metaUnidadesMensuales : 0;
+  const gastoFijoUnit =
+    incluirGastosFijos && metaUnidadesMensuales > 0
+      ? totalGastosFijosMensuales / metaUnidadesMensuales
+      : 0;
 
   // RESULTADOS CONSOLIDADOS
   const costoTotalUnit =
@@ -174,7 +195,7 @@ export function calculateProfitability(product, settings) {
   const chartBreakdown = [
     {
       key: 'landed',
-      name: 'Landed',
+      name: 'Compra/Flete',
       fullName: 'Costo Landed (Compra + Flete)',
       soles: costoLanded,
       porSol: ingresoReal > 0 ? costoLanded / baseDiv : 0,
@@ -201,8 +222,8 @@ export function calculateProfitability(product, settings) {
     },
     {
       key: 'impuestos',
-      name: 'SUNAT',
-      fullName: 'Impuestos (Perú)',
+      name: esFormal ? 'SUNAT' : 'Sin RUC',
+      fullName: esFormal ? `Impuestos (${regimen})` : 'Sin RUC (Informal)',
       soles: impuestoUnit,
       porSol: ingresoReal > 0 ? impuestoUnit / baseDiv : 0,
       pct: ingresoReal > 0 ? (impuestoUnit / baseDiv) * 100 : 0,
@@ -229,6 +250,13 @@ export function calculateProfitability(product, settings) {
   ];
 
   return {
+    asumeDelivery,
+    incluirPublicidad,
+    incluirEmpaque,
+    incluirMerma,
+    esFormal,
+    incluirGastosFijos,
+    incluirExtrasCompra,
     precioVenta,
     descuentoUnitario,
     ingresoReal,
@@ -255,6 +283,7 @@ export function calculateProfitability(product, settings) {
     reservaMermaGarantia,
     totalCostosOcultos,
     regimen,
+    regimenLabel: esFormal ? regimen : 'Sin RUC',
     conFactura,
     cuotaNrus,
     ingresoSinIgv,
@@ -308,7 +337,7 @@ export function calculateSuggestedPrice(product, settings, desiredMarginPct) {
   let ingresoObjetivo = null;
   let maxMargin = 1 - rPasarela;
 
-  if (base.regimen === 'NRUS') {
+  if (!base.esFormal || base.regimen === 'NRUS') {
     const cConst = fixedUnitCosts + base.impuestoUnit;
     const denom = 1 - rPasarela - m;
     if (denom <= 0) {
