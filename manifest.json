@@ -1,0 +1,32 @@
+{
+  "name": "RentabilidadPro — E-commerce Perú",
+  "short_name": "RentabilidadPro",
+  "description": "Calculadora móvil de rentabilidad real para e-commerce con delivery en Perú (Soles, cajas/lotes, IGV, contraentrega, CPA y precio sugerido).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0F14",
+  "theme_color": "#0B0F14",
+  "lang": "es-PE",
+  "categories": ["finance", "business", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
