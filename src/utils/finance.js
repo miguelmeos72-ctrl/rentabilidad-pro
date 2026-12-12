@@ -200,25 +200,34 @@ export function calculateProfitability(product, settings) {
       soles: costoLanded,
       porSol: ingresoReal > 0 ? costoLanded / baseDiv : 0,
       pct: ingresoReal > 0 ? (costoLanded / baseDiv) * 100 : 0,
-      color: '#38BDF8',
+      color: '#38BDF8', // Celeste
     },
     {
-      key: 'variables',
-      name: 'Venta/Deliv.',
-      fullName: 'Empaque, Delivery, Pasarela y Ads',
-      soles: totalVariablesVenta,
-      porSol: ingresoReal > 0 ? totalVariablesVenta / baseDiv : 0,
-      pct: ingresoReal > 0 ? (totalVariablesVenta / baseDiv) * 100 : 0,
-      color: '#FB923C',
+      key: 'delivery',
+      name: 'Delivery',
+      fullName: 'Envío / Delivery Asumido',
+      soles: deliveryAsumidoUnit,
+      porSol: ingresoReal > 0 ? deliveryAsumidoUnit / baseDiv : 0,
+      pct: ingresoReal > 0 ? (deliveryAsumidoUnit / baseDiv) * 100 : 0,
+      color: '#FB923C', // Naranja
     },
     {
-      key: 'ocultos',
-      name: 'Ocultos',
-      fullName: 'Rechazo Contraentrega y Merma',
-      soles: totalCostosOcultos,
-      porSol: ingresoReal > 0 ? totalCostosOcultos / baseDiv : 0,
-      pct: ingresoReal > 0 ? (totalCostosOcultos / baseDiv) * 100 : 0,
-      color: '#F43F5E',
+      key: 'publicidad',
+      name: 'Publicidad',
+      fullName: 'Publicidad Pagada (Ads / CPA)',
+      soles: cpaPublicidadUnit,
+      porSol: ingresoReal > 0 ? cpaPublicidadUnit / baseDiv : 0,
+      pct: ingresoReal > 0 ? (cpaPublicidadUnit / baseDiv) * 100 : 0,
+      color: '#C084FC', // Lila
+    },
+    {
+      key: 'empaque',
+      name: 'Empaque',
+      fullName: 'Empaque Adicional',
+      soles: empaqueUnit,
+      porSol: ingresoReal > 0 ? empaqueUnit / baseDiv : 0,
+      pct: ingresoReal > 0 ? (empaqueUnit / baseDiv) * 100 : 0,
+      color: '#2DD4BF', // Verde menta
     },
     {
       key: 'impuestos',
@@ -227,7 +236,16 @@ export function calculateProfitability(product, settings) {
       soles: impuestoUnit,
       porSol: ingresoReal > 0 ? impuestoUnit / baseDiv : 0,
       pct: ingresoReal > 0 ? (impuestoUnit / baseDiv) * 100 : 0,
-      color: '#FBBF24',
+      color: '#FACC15', // Amarillo
+    },
+    {
+      key: 'ocultos',
+      name: 'Cobro/Riesgo',
+      fullName: 'Contraentrega, Pasarela y Merma',
+      soles: totalCostosOcultos + comisionCobro,
+      porSol: ingresoReal > 0 ? (totalCostosOcultos + comisionCobro) / baseDiv : 0,
+      pct: ingresoReal > 0 ? ((totalCostosOcultos + comisionCobro) / baseDiv) * 100 : 0,
+      color: '#FB7185', // Rosa
     },
     {
       key: 'fijos',
@@ -236,7 +254,7 @@ export function calculateProfitability(product, settings) {
       soles: gastoFijoUnit,
       porSol: ingresoReal > 0 ? gastoFijoUnit / baseDiv : 0,
       pct: ingresoReal > 0 ? (gastoFijoUnit / baseDiv) * 100 : 0,
-      color: '#94A3B8',
+      color: '#94A3B8', // Slate
     },
     {
       key: 'ganancia',
@@ -245,7 +263,7 @@ export function calculateProfitability(product, settings) {
       soles: gananciaLiquidaUnit,
       porSol: ingresoReal > 0 ? gananciaLiquidaUnit / baseDiv : 0,
       pct: ingresoReal > 0 ? (gananciaLiquidaUnit / baseDiv) * 100 : 0,
-      color: gananciaLiquidaUnit >= 0 ? '#10B981' : '#EF4444',
+      color: gananciaLiquidaUnit >= 0 ? '#22C55E' : '#EF4444', // Verde / Rojo
     },
   ];
 

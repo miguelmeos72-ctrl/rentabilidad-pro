@@ -53,13 +53,13 @@ export default function CostBreakdownChart({ result }) {
       </div>
 
       {/* Gráfico de barras compacto con Recharts */}
-      <div className="h-[195px] w-full">
+      <div className="h-[235px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
             layout="vertical"
             margin={{ top: 2, right: 16, left: 0, bottom: 2 }}
-            barCategoryGap="22%"
+            barCategoryGap="20%"
           >
             <XAxis
               type="number"
@@ -72,7 +72,7 @@ export default function CostBreakdownChart({ result }) {
             <YAxis
               type="category"
               dataKey="name"
-              width={74}
+              width={84}
               tick={{ fill: '#E2E8F0', fontSize: 11, fontWeight: 600 }}
               axisLine={false}
               tickLine={false}

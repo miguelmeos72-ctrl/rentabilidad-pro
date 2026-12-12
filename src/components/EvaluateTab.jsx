@@ -29,6 +29,65 @@ import {
   toNumber,
 } from '../utils/finance';
 
+// Paleta diferencial clara por ítem: Naranja, Lila, Verde, Amarillo (+ Rosa / Celeste)
+const ITEM_THEMES = {
+  naranja: {
+    bar: 'bg-orange-400',
+    cardOn: 'border-orange-400/45 bg-orange-500/[0.08]',
+    cardOff: 'border-orange-500/20 bg-[#121821]',
+    iconOn: 'bg-orange-500/20 text-orange-300 border border-orange-400/35',
+    iconOff: 'bg-orange-500/10 text-orange-400/75 border border-orange-500/20',
+    title: 'text-orange-200',
+    amount: 'text-orange-300',
+    switchBg: 'bg-orange-500',
+    bodyBg: 'bg-orange-950/20 border-orange-400/20',
+  },
+  lila: {
+    bar: 'bg-purple-400',
+    cardOn: 'border-purple-400/45 bg-purple-500/[0.10]',
+    cardOff: 'border-purple-500/20 bg-[#121821]',
+    iconOn: 'bg-purple-500/20 text-purple-300 border border-purple-400/35',
+    iconOff: 'bg-purple-500/10 text-purple-400/75 border border-purple-500/20',
+    title: 'text-purple-200',
+    amount: 'text-purple-300',
+    switchBg: 'bg-purple-500',
+    bodyBg: 'bg-purple-950/20 border-purple-400/20',
+  },
+  verde: {
+    bar: 'bg-emerald-400',
+    cardOn: 'border-emerald-400/45 bg-emerald-500/[0.09]',
+    cardOff: 'border-emerald-500/20 bg-[#121821]',
+    iconOn: 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/35',
+    iconOff: 'bg-emerald-500/10 text-emerald-400/75 border border-emerald-500/20',
+    title: 'text-emerald-200',
+    amount: 'text-emerald-300',
+    switchBg: 'bg-emerald-500',
+    bodyBg: 'bg-emerald-950/20 border-emerald-400/20',
+  },
+  amarillo: {
+    bar: 'bg-yellow-400',
+    cardOn: 'border-yellow-400/45 bg-yellow-500/[0.08]',
+    cardOff: 'border-yellow-500/20 bg-[#121821]',
+    iconOn: 'bg-yellow-400/20 text-yellow-300 border border-yellow-400/35',
+    iconOff: 'bg-yellow-400/10 text-yellow-400/75 border border-yellow-400/20',
+    title: 'text-yellow-200',
+    amount: 'text-yellow-300',
+    switchBg: 'bg-yellow-400',
+    bodyBg: 'bg-yellow-950/20 border-yellow-400/20',
+  },
+  celeste: {
+    bar: 'bg-sky-400',
+    cardOn: 'border-sky-400/45 bg-sky-500/[0.08]',
+    cardOff: 'border-sky-500/20 bg-[#121821]',
+    iconOn: 'bg-sky-500/20 text-sky-300 border border-sky-400/35',
+    iconOff: 'bg-sky-500/10 text-sky-400/75 border border-sky-500/20',
+    title: 'text-sky-200',
+    amount: 'text-sky-300',
+    switchBg: 'bg-sky-500',
+    bodyBg: 'bg-sky-950/20 border-sky-400/20',
+  },
+};
+
 function getSemaforoStyles(status) {
   if (status === 'verde') {
     return {
@@ -41,10 +100,10 @@ function getSemaforoStyles(status) {
   }
   if (status === 'amarillo') {
     return {
-      pillBg: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
-      cardBg: 'bg-amber-500/10 border-amber-500/35',
-      text: 'text-amber-400',
-      dot: 'bg-amber-400',
+      pillBg: 'bg-yellow-400/15 text-yellow-300 border-yellow-400/40',
+      cardBg: 'bg-yellow-400/10 border-yellow-400/35',
+      text: 'text-yellow-300',
+      dot: 'bg-yellow-400',
       icon: AlertTriangle,
     };
   }
@@ -80,6 +139,7 @@ function ToggleSwitch({ checked, onToggle, id, activeColor = 'bg-emerald-500' })
 
 function CostSwitchCard({
   id,
+  theme = 'verde',
   icon: Icon,
   title,
   onLabel,
@@ -87,54 +147,63 @@ function CostSwitchCard({
   checked,
   onToggle,
   amountLabel,
-  activeColor = 'bg-emerald-500',
-  amountColor = 'text-slate-200',
   children,
 }) {
+  const t = ITEM_THEMES[theme] || ITEM_THEMES.verde;
+
   return (
     <div
-      className={`rounded-2xl border transition-colors overflow-hidden ${
-        checked
-          ? 'border-white/15 bg-[#121821]'
-          : 'border-white/7 bg-[#10161e]/80'
+      className={`relative rounded-2xl border transition-colors overflow-hidden ${
+        checked ? t.cardOn : t.cardOff
       }`}
     >
-      <div className="flex items-center justify-between gap-2.5 px-3.5 py-3">
+      {/* Franja lateral de color diferencial para identificar el ítem de un vistazo */}
+      <span
+        className={`absolute left-0 top-0 bottom-0 w-1.5 ${t.bar} ${
+          checked ? 'opacity-100' : 'opacity-45'
+        }`}
+      />
+
+      <div className="flex items-center justify-between gap-2.5 pl-4 pr-3.5 py-3">
         <div
           onClick={onToggle}
           className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none"
         >
           <div
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-              checked ? 'bg-white/10 text-slate-100' : 'bg-white/[0.04] text-slate-500'
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
+              checked ? t.iconOn : t.iconOff
             }`}
           >
             <Icon className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <div className="truncate text-[13px] font-bold text-slate-100">{title}</div>
+            <div className={`truncate text-[13px] font-extrabold ${checked ? t.title : 'text-slate-200'}`}>
+              {title}
+            </div>
             <div
               className={`truncate text-[11px] ${
-                checked ? 'text-slate-300' : 'text-emerald-400/90 font-medium'
+                checked ? 'text-slate-200' : 'text-slate-400 font-medium'
               }`}
             >
               {checked ? onLabel : offLabel}
             </div>
           </div>
         </div>
+
         <div className="flex items-center gap-2.5 shrink-0">
           <span
-            className={`text-xs font-bold font-num ${
-              checked ? amountColor : 'text-slate-500'
+            className={`text-xs font-extrabold font-num ${
+              checked ? t.amount : 'text-slate-500'
             }`}
           >
             {checked ? amountLabel : 'S/ 0.00'}
           </span>
-          <ToggleSwitch id={id} checked={checked} onToggle={onToggle} activeColor={activeColor} />
+          <ToggleSwitch id={id} checked={checked} onToggle={onToggle} activeColor={t.switchBg} />
         </div>
       </div>
+
       {checked && children && (
-        <div className="border-t border-white/8 px-3.5 pb-3.5 pt-3 space-y-3 bg-[#0f151e]">
+        <div className={`border-t pl-4 pr-3.5 pb-3.5 pt-3 space-y-3 ${t.bodyBg}`}>
           {children}
         </div>
       )}
@@ -183,7 +252,6 @@ export default function EvaluateTab({
     }
   };
 
-  // Presets de 1 toque: Recién inicio (Informal / Orgánico) vs Formal (SUNAT / Ads)
   const applyBusinessPreset = (preset) => {
     if (preset === 'inicio') {
       onChangeProduct({
@@ -306,7 +374,6 @@ export default function EvaluateTab({
             className="w-full min-h-[42px] rounded-xl border border-white/10 bg-[#0d131b] px-3 text-sm font-semibold text-slate-100 placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
           />
 
-          {/* Por Caja/Lote vs Por Unidad + S/ o USD */}
           <div className="flex items-center justify-between gap-2">
             <div className="grid grid-cols-2 rounded-xl bg-[#0d131b] p-1 border border-white/10 flex-1">
               <button
@@ -441,7 +508,7 @@ export default function EvaluateTab({
                     onClick={() =>
                       calc.ok && updateField('precioVenta', String(calc.precioSugeridoRedondeado))
                     }
-                    className="rounded-xl border border-white/10 bg-[#0d131b] px-2 py-2 text-center hover:border-emerald-500/50 active:scale-95 disabled:opacity-40"
+                    className="rounded-xl border border-emerald-500/25 bg-[#0d131b] px-2 py-2 text-center hover:border-emerald-400 active:scale-95 disabled:opacity-40"
                   >
                     <div className="text-[10px] font-bold text-emerald-400">Ganar {pct}%</div>
                     <div className="text-xs font-extrabold text-slate-100 font-num">
@@ -497,7 +564,7 @@ export default function EvaluateTab({
               <div
                 className={`rounded-lg py-1 text-center ${
                   result.semaforo.status === 'amarillo'
-                    ? 'bg-amber-400 text-slate-950'
+                    ? 'bg-yellow-400 text-slate-950'
                     : 'bg-black/25 text-slate-400'
                 }`}
               >
@@ -516,7 +583,7 @@ export default function EvaluateTab({
           </div>
 
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-2xl border border-white/10 bg-[#121821] p-3.5">
+            <div className="rounded-2xl border border-emerald-500/20 bg-[#121821] p-3.5">
               <div className="text-[11px] font-semibold text-slate-400">
                 Ganancia caja ({result.cantidadUnidadesLote || 1} und)
               </div>
@@ -528,11 +595,11 @@ export default function EvaluateTab({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#121821] p-3.5">
+            <div className="rounded-2xl border border-purple-500/20 bg-[#121821] p-3.5">
               <div className="text-[11px] font-semibold text-slate-400">ROI de la caja</div>
               <div
                 className={`mt-1 text-xl font-extrabold font-num ${
-                  result.roiLotePct > 0 ? 'text-sky-400' : 'text-red-400'
+                  result.roiLotePct > 0 ? 'text-purple-300' : 'text-red-400'
                 }`}
               >
                 {formatPct(result.roiLotePct, 1)}
@@ -542,9 +609,9 @@ export default function EvaluateTab({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#121821] p-3.5">
+            <div className="rounded-2xl border border-orange-500/20 bg-[#121821] p-3.5">
               <div className="text-[11px] font-semibold text-slate-400">Recuperas tu caja en</div>
-              <div className="mt-1 text-xl font-extrabold text-slate-100 font-num">
+              <div className="mt-1 text-xl font-extrabold text-orange-300 font-num">
                 {result.puntoEquilibrioUnidades !== null
                   ? `${result.puntoEquilibrioUnidades} und`
                   : 'Inviable'}
@@ -554,9 +621,9 @@ export default function EvaluateTab({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-[#121821] p-3.5">
+            <div className="rounded-2xl border border-yellow-400/20 bg-[#121821] p-3.5">
               <div className="text-[11px] font-semibold text-slate-400">Costo total / und</div>
-              <div className="mt-1 text-xl font-extrabold text-slate-100 font-num">
+              <div className="mt-1 text-xl font-extrabold text-yellow-200 font-num">
                 {formatPEN(result.costoTotalUnit)}
               </div>
               <div className="mt-0.5 text-[11px] text-slate-400 font-num">
@@ -566,7 +633,7 @@ export default function EvaluateTab({
           </div>
         </section>
 
-        {/* ==================== 3. INTERRUPTORES ON/OFF INTUITIVOS ==================== */}
+        {/* ==================== 3. INTERRUPTORES CON COLORES DIFERENCIALES ==================== */}
         <section className="space-y-2.5">
           <div className="flex items-center justify-between px-1">
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-300">
@@ -574,7 +641,7 @@ export default function EvaluateTab({
             </h2>
           </div>
 
-          {/* Perfiles rápidos de 1 toque: Informal/Inicio vs Formal */}
+          {/* Perfiles rápidos de 1 toque */}
           <div className="grid grid-cols-2 gap-2">
             <button
               id="preset-inicio-btn"
@@ -582,21 +649,21 @@ export default function EvaluateTab({
               onClick={() => applyBusinessPreset('inicio')}
               className={`flex items-center gap-2 rounded-2xl border p-3 text-left transition-colors active:scale-[0.98] ${
                 isInicioProfile
-                  ? 'border-emerald-500/50 bg-emerald-500/12'
-                  : 'border-white/10 bg-[#121821]'
+                  ? 'border-emerald-400 bg-emerald-500/15'
+                  : 'border-emerald-500/20 bg-[#121821]'
               }`}
             >
               <div
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                   isInicioProfile
-                    ? 'bg-emerald-500 text-slate-950'
-                    : 'bg-white/6 text-emerald-400'
+                    ? 'bg-emerald-400 text-slate-950'
+                    : 'bg-emerald-500/15 text-emerald-400'
                 }`}
               >
                 <Sprout className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-extrabold text-slate-100 leading-tight">
+                <div className="text-xs font-extrabold text-emerald-200 leading-tight">
                   Recién inicio
                 </div>
                 <div className="text-[10px] text-slate-400 leading-tight mt-0.5">
@@ -611,21 +678,21 @@ export default function EvaluateTab({
               onClick={() => applyBusinessPreset('formal')}
               className={`flex items-center gap-2 rounded-2xl border p-3 text-left transition-colors active:scale-[0.98] ${
                 isFormalProfile
-                  ? 'border-amber-400/50 bg-amber-400/12'
-                  : 'border-white/10 bg-[#121821]'
+                  ? 'border-yellow-400 bg-yellow-400/15'
+                  : 'border-yellow-400/20 bg-[#121821]'
               }`}
             >
               <div
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
                   isFormalProfile
-                    ? 'bg-amber-400 text-slate-950'
-                    : 'bg-white/6 text-amber-400'
+                    ? 'bg-yellow-400 text-slate-950'
+                    : 'bg-yellow-400/15 text-yellow-300'
                 }`}
               >
                 <Briefcase className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-extrabold text-slate-100 leading-tight">
+                <div className="text-xs font-extrabold text-yellow-200 leading-tight">
                   Formal + Ads
                 </div>
                 <div className="text-[10px] text-slate-400 leading-tight mt-0.5">
@@ -635,9 +702,10 @@ export default function EvaluateTab({
             </button>
           </div>
 
-          {/* SWITCH 1: ENVÍO / DELIVERY */}
+          {/* 1. ENVÍO / DELIVERY — NARANJA */}
           <CostSwitchCard
             id="switch-delivery"
+            theme="naranja"
             icon={Truck}
             title="Envío / Delivery"
             onLabel="Yo asumo el envío (Envío gratis)"
@@ -645,8 +713,6 @@ export default function EvaluateTab({
             checked={result.asumeDelivery}
             onToggle={() => updateField('asumeDelivery', !result.asumeDelivery)}
             amountLabel={`-${formatPEN(result.deliveryAsumidoUnit)}`}
-            amountColor="text-orange-400"
-            activeColor="bg-orange-500"
           >
             <NumericInput
               id="delivery-input"
@@ -663,8 +729,8 @@ export default function EvaluateTab({
                   onClick={() => updateField('deliveryAsumidoUnit', String(v))}
                   className={`rounded-lg py-1.5 text-xs font-bold font-num border ${
                     toNumber(product.deliveryAsumidoUnit) === v
-                      ? 'border-orange-400 bg-orange-500/20 text-orange-300'
-                      : 'border-white/10 bg-[#0d131b] text-slate-400'
+                      ? 'border-orange-400 bg-orange-500 text-slate-950'
+                      : 'border-orange-500/25 bg-[#0d131b] text-orange-200'
                   }`}
                 >
                   S/ {v}
@@ -673,9 +739,10 @@ export default function EvaluateTab({
             </div>
           </CostSwitchCard>
 
-          {/* SWITCH 2: PUBLICIDAD (TIKTOK ORGÁNICO VS ADS PAGADOS) */}
+          {/* 2. PUBLICIDAD (ADS) — LILA */}
           <CostSwitchCard
             id="switch-publicidad"
+            theme="lila"
             icon={Megaphone}
             title="Publicidad pagada (Ads)"
             onLabel="Pauta en Meta / TikTok Ads"
@@ -683,8 +750,6 @@ export default function EvaluateTab({
             checked={result.incluirPublicidad}
             onToggle={() => updateField('incluirPublicidad', !result.incluirPublicidad)}
             amountLabel={`-${formatPEN(result.cpaPublicidadUnit)}`}
-            amountColor="text-orange-400"
-            activeColor="bg-orange-500"
           >
             <NumericInput
               id="cpa-input"
@@ -701,8 +766,8 @@ export default function EvaluateTab({
                   onClick={() => updateField('cpaPublicidadUnit', String(v))}
                   className={`rounded-lg py-1.5 text-xs font-bold font-num border ${
                     toNumber(product.cpaPublicidadUnit) === v
-                      ? 'border-orange-400 bg-orange-500/20 text-orange-300'
-                      : 'border-white/10 bg-[#0d131b] text-slate-400'
+                      ? 'border-purple-400 bg-purple-400 text-slate-950'
+                      : 'border-purple-400/25 bg-[#0d131b] text-purple-200'
                   }`}
                 >
                   S/ {v}
@@ -711,9 +776,10 @@ export default function EvaluateTab({
             </div>
           </CostSwitchCard>
 
-          {/* SWITCH 3: EMPAQUE ADICIONAL */}
+          {/* 3. EMPAQUE ADICIONAL — VERDE */}
           <CostSwitchCard
             id="switch-empaque"
+            theme="verde"
             icon={Package}
             title="Empaque adicional"
             onLabel="Bolsa, caja, cinta o sticker"
@@ -721,8 +787,6 @@ export default function EvaluateTab({
             checked={result.incluirEmpaque}
             onToggle={() => updateField('incluirEmpaque', !result.incluirEmpaque)}
             amountLabel={`-${formatPEN(result.empaqueUnit)}`}
-            amountColor="text-orange-300"
-            activeColor="bg-sky-500"
           >
             <NumericInput
               id="empaque-input"
@@ -739,8 +803,8 @@ export default function EvaluateTab({
                   onClick={() => updateField('empaqueUnit', String(v))}
                   className={`rounded-lg py-1.5 text-xs font-bold font-num border ${
                     toNumber(product.empaqueUnit) === v
-                      ? 'border-sky-400 bg-sky-500/20 text-sky-300'
-                      : 'border-white/10 bg-[#0d131b] text-slate-400'
+                      ? 'border-emerald-400 bg-emerald-400 text-slate-950'
+                      : 'border-emerald-500/25 bg-[#0d131b] text-emerald-200'
                   }`}
                 >
                   S/ {v}
@@ -749,9 +813,10 @@ export default function EvaluateTab({
             </div>
           </CostSwitchCard>
 
-          {/* SWITCH 4: IMPUESTOS PERÚ (SIN RUC VS FORMAL SUNAT) */}
+          {/* 4. IMPUESTOS (SUNAT) — AMARILLO */}
           <CostSwitchCard
             id="switch-formal"
+            theme="amarillo"
             icon={Landmark}
             title="Impuestos (SUNAT)"
             onLabel={
@@ -763,8 +828,6 @@ export default function EvaluateTab({
             checked={result.esFormal}
             onToggle={() => updateField('esFormal', !result.esFormal)}
             amountLabel={`-${formatPEN(result.impuestoUnit)}`}
-            amountColor="text-amber-400"
-            activeColor="bg-amber-400"
           >
             <div className="grid grid-cols-4 gap-1.5">
               {TAX_REGIMES.map((r) => (
@@ -775,8 +838,8 @@ export default function EvaluateTab({
                   onClick={() => updateField('regimen', r.id)}
                   className={`min-h-[38px] rounded-xl text-xs font-bold border ${
                     result.regimen === r.id
-                      ? 'border-amber-400 bg-amber-400 text-slate-950'
-                      : 'border-white/10 bg-[#0d131b] text-slate-300'
+                      ? 'border-yellow-400 bg-yellow-400 text-slate-950'
+                      : 'border-yellow-400/25 bg-[#0d131b] text-yellow-100'
                   }`}
                 >
                   {r.shortLabel}
@@ -785,7 +848,7 @@ export default function EvaluateTab({
             </div>
 
             {result.regimen === 'NRUS' ? (
-              <div className="flex items-center justify-between rounded-xl bg-[#0d131b] p-3 border border-white/8">
+              <div className="flex items-center justify-between rounded-xl bg-[#0d131b] p-3 border border-yellow-400/20">
                 <div>
                   <div className="text-xs font-semibold text-slate-200">Cuota mensual NRUS</div>
                   <div className="text-[11px] text-slate-400">
@@ -800,7 +863,7 @@ export default function EvaluateTab({
                       onClick={() => updateField('cuotaNrus', cuota)}
                       className={`rounded-lg px-3 py-1.5 text-xs font-bold font-num ${
                         Number(product.cuotaNrus) === cuota
-                          ? 'bg-amber-400 text-slate-950'
+                          ? 'bg-yellow-400 text-slate-950'
                           : 'bg-white/5 text-slate-300'
                       }`}
                     >
@@ -811,7 +874,7 @@ export default function EvaluateTab({
               </div>
             ) : (
               <>
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-[#0d131b] p-3 border border-white/10">
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-[#0d131b] p-3 border border-yellow-400/20">
                   <div>
                     <div className="text-xs font-bold text-slate-100">
                       ¿El proveedor me da factura?
@@ -826,16 +889,17 @@ export default function EvaluateTab({
                     id="switch-con-factura"
                     checked={Boolean(product.conFactura)}
                     onToggle={() => updateField('conFactura', !product.conFactura)}
+                    activeColor="bg-yellow-400"
                   />
                 </div>
-                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#0d131b] p-2.5 text-center border border-white/8 font-num">
+                <div className="grid grid-cols-3 gap-2 rounded-xl bg-[#0d131b] p-2.5 text-center border border-yellow-400/15 font-num">
                   <div>
                     <div className="text-[10px] text-slate-400">IGV venta</div>
                     <div className="text-xs font-bold">{formatPEN(result.igvVenta)}</div>
                   </div>
                   <div>
                     <div className="text-[10px] text-slate-400">IGV a pagar</div>
-                    <div className="text-xs font-bold text-amber-300">
+                    <div className="text-xs font-bold text-yellow-300">
                       {formatPEN(result.igvPorPagar)}
                     </div>
                   </div>
@@ -843,7 +907,7 @@ export default function EvaluateTab({
                     <div className="text-[10px] text-slate-400">
                       Renta {(result.tasaRenta * 100).toFixed(1)}%
                     </div>
-                    <div className="text-xs font-bold text-amber-300">
+                    <div className="text-xs font-bold text-yellow-300">
                       {formatPEN(result.rentaMensual)}
                     </div>
                   </div>
@@ -852,16 +916,17 @@ export default function EvaluateTab({
             )}
           </CostSwitchCard>
 
-          {/* SWITCH 5: CONTRAENTREGA, PASARELA Y MERMA */}
-          <div className="rounded-2xl border border-white/10 bg-[#121821] p-3.5 space-y-3">
+          {/* 5. COBRO Y RIESGOS — NARANJA / LILA / VERDE */}
+          <div className="relative rounded-2xl border border-rose-400/30 bg-[#121821] pl-4 pr-3.5 py-3.5 space-y-3 overflow-hidden">
+            <span className="absolute left-0 top-0 bottom-0 w-1.5 bg-rose-400" />
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-rose-400">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-500/20 text-rose-300 border border-rose-400/35">
                   <ShieldAlert className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="text-[13px] font-bold text-slate-100">
-                    Modalidad de cobro y riesgos
+                  <div className="text-[13px] font-extrabold text-rose-200">
+                    Cobro, Contraentrega y Merma
                   </div>
                   <div className="text-[11px] text-slate-400">
                     {result.modalidadPago === 'CONTRAENTREGA'
@@ -870,14 +935,13 @@ export default function EvaluateTab({
                   </div>
                 </div>
               </div>
-              <span className="text-xs font-bold font-num text-rose-400">
+              <span className="text-xs font-extrabold font-num text-rose-300">
                 {result.totalCostosOcultos + result.comisionCobro > 0
                   ? `-${formatPEN(result.totalCostosOcultos + result.comisionCobro)}`
                   : 'S/ 0.00'}
               </span>
             </div>
 
-            {/* Selector rápido Prepago vs Contraentrega */}
             <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#0d131b] p-1 border border-white/10">
               <button
                 id="btn-pago-prepago"
@@ -906,7 +970,7 @@ export default function EvaluateTab({
             </div>
 
             {product.modalidadPago === 'CONTRAENTREGA' && (
-              <div className="space-y-2.5 rounded-xl border border-rose-500/25 bg-rose-500/[0.06] p-3">
+              <div className="space-y-2.5 rounded-xl border border-rose-400/30 bg-rose-500/[0.08] p-3">
                 <div className="grid grid-cols-2 gap-3">
                   <NumericInput
                     id="tasa-rechazo-input"
@@ -925,14 +989,13 @@ export default function EvaluateTab({
                 </div>
                 <div className="flex justify-between text-xs">
                   <span className="text-rose-200/80">Sobrecosto real por venta efectiva</span>
-                  <span className="font-bold text-rose-400 font-num">
+                  <span className="font-bold text-rose-300 font-num">
                     +{formatPEN(result.sobrecostoRechazo)}/und
                   </span>
                 </div>
               </div>
             )}
 
-            {/* Pasarela tarjeta + Switch Merma */}
             <div className="grid grid-cols-2 gap-2 pt-1 border-t border-white/8">
               <button
                 type="button"
@@ -944,7 +1007,7 @@ export default function EvaluateTab({
                 }
                 className={`rounded-xl border px-2.5 py-2 text-left transition-colors ${
                   toNumber(product.porcentajePasarela) > 0
-                    ? 'border-orange-500/40 bg-orange-500/12'
+                    ? 'border-orange-400/50 bg-orange-500/15'
                     : 'border-white/10 bg-[#0d131b]'
                 }`}
               >
@@ -961,7 +1024,7 @@ export default function EvaluateTab({
                 onClick={() => updateField('incluirMerma', !result.incluirMerma)}
                 className={`rounded-xl border px-2.5 py-2 text-left transition-colors ${
                   result.incluirMerma
-                    ? 'border-rose-500/40 bg-rose-500/12'
+                    ? 'border-purple-400/50 bg-purple-500/15'
                     : 'border-white/10 bg-[#0d131b]'
                 }`}
               >
@@ -975,9 +1038,10 @@ export default function EvaluateTab({
             </div>
           </div>
 
-          {/* SWITCH 6: GASTOS FIJOS PRORRATEADOS */}
+          {/* 6. GASTOS FIJOS — LILA */}
           <CostSwitchCard
             id="switch-gastos-fijos"
+            theme="lila"
             icon={Building2}
             title="Gastos fijos del negocio"
             onLabel={`${formatPEN(result.totalGastosFijosMensuales)} ÷ ${result.metaUnidadesMensuales} und`}
@@ -985,26 +1049,25 @@ export default function EvaluateTab({
             checked={result.incluirGastosFijos}
             onToggle={() => updateField('incluirGastosFijos', !result.incluirGastosFijos)}
             amountLabel={`-${formatPEN(result.gastoFijoUnit)}`}
-            amountColor="text-slate-200"
-            activeColor="bg-slate-400"
           >
             <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400">
+              <span className="text-slate-300">
                 Configurados en Ajustes (internet, herramientas, sueldo)
               </span>
               <button
                 type="button"
                 onClick={onGoToSettings}
-                className="inline-flex items-center gap-0.5 font-bold text-emerald-400 shrink-0 ml-2"
+                className="inline-flex items-center gap-0.5 font-bold text-purple-300 shrink-0 ml-2"
               >
                 Editar <ArrowRight className="h-3 w-3" />
               </button>
             </div>
           </CostSwitchCard>
 
-          {/* SWITCH 7: FLETE DE COMPRA Y DESCUENTO */}
+          {/* 7. FLETE DE CAJA Y DESCUENTO — CELESTE */}
           <CostSwitchCard
             id="switch-extras-compra"
+            theme="celeste"
             icon={Tag}
             title="Flete de caja y Descuento"
             onLabel={`Flete ${formatPEN(result.fleteTotalLote)} · Desc. ${formatPEN(result.descuentoUnitario)}`}
@@ -1012,8 +1075,6 @@ export default function EvaluateTab({
             checked={result.incluirExtrasCompra}
             onToggle={() => updateField('incluirExtrasCompra', !result.incluirExtrasCompra)}
             amountLabel={`-${formatPEN(result.fleteCompraUnit + result.descuentoUnitario)}`}
-            amountColor="text-sky-400"
-            activeColor="bg-sky-500"
           >
             <div className="grid grid-cols-2 gap-3">
               <NumericInput
@@ -1048,7 +1109,7 @@ export default function EvaluateTab({
           <button
             type="button"
             onClick={onGoToSimulate}
-            className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-[#121821] px-3 text-sm font-bold text-amber-300 active:scale-[0.98]"
+            className="flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border border-purple-400/35 bg-purple-500/12 px-3 text-sm font-bold text-purple-200 active:scale-[0.98]"
           >
             <SlidersHorizontal className="h-4 w-4" />
             Simular Estrés
