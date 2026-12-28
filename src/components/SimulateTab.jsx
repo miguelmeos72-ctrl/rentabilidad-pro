@@ -160,15 +160,15 @@ export default function SimulateTab({
 
   return (
     <div className="pb-6">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0b0f14]/95 backdrop-blur-md px-4 py-3.5">
+      <header className="sticky top-0 lg:static z-30 border-b border-white/10 bg-[#0b0f14]/95 backdrop-blur-md px-4 lg:px-8 py-3.5 lg:py-5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal className="h-5 w-5 text-amber-400" />
+          <div className="flex items-center gap-2.5">
+            <SlidersHorizontal className="h-5 w-5 text-purple-400" />
             <div>
-              <h1 className="text-base font-extrabold text-slate-100 leading-tight">
+              <h1 className="text-base lg:text-xl font-extrabold text-slate-100 leading-tight">
                 Simulador de Estrés
               </h1>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] lg:text-xs text-slate-400">
                 Prueba si tu producto sobrevive a días malos de campaña
               </p>
             </div>
@@ -176,20 +176,20 @@ export default function SimulateTab({
           <button
             type="button"
             onClick={handleReset}
-            className="flex items-center gap-1 rounded-xl border border-white/12 bg-[#121821] px-3 py-2 text-xs font-bold text-slate-200 active:scale-95"
+            className="flex items-center gap-1 rounded-xl border border-white/12 bg-[#121821] px-3 py-2 text-xs font-bold text-slate-200 hover:border-white/25 active:scale-95"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Base
+            Restablecer Base
           </button>
         </div>
 
         {/* Selector de producto a simular */}
-        <div className="mt-3">
+        <div className="mt-3 lg:max-w-lg">
           <select
             id="sim-product-select"
             value={selectedSourceId}
             onChange={(e) => handleSelectSource(e.target.value)}
-            className="w-full min-h-[44px] rounded-xl border border-white/12 bg-[#121821] px-3 text-xs font-semibold text-slate-100 focus:border-amber-400 focus:outline-none"
+            className="w-full min-h-[44px] rounded-xl border border-white/12 bg-[#121821] px-3 text-xs font-semibold text-slate-100 focus:border-purple-400 focus:outline-none"
           >
             <option value="__current__">
               Actual en Evaluador: {currentProduct.nombre || 'Producto sin nombre'} (
@@ -204,296 +204,297 @@ export default function SimulateTab({
         </div>
       </header>
 
-      <main className="px-4 pt-4 space-y-4">
-        {/* Comparativa Base vs Escenario Estresado */}
-        <section className="rounded-2xl border border-white/10 bg-[#121821] p-4">
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Impacto en vivo
-            </span>
-            <span
-              className={`rounded-lg border px-2.5 py-0.5 text-[11px] font-bold ${statusBadge(
-                stressedResult.semaforo.status
-              )}`}
-            >
-              {stressedResult.semaforo.label}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-            {/* Base */}
-            <div className="rounded-xl bg-[#0d131b] p-3 border border-white/8">
-              <div className="text-[10px] font-semibold uppercase text-slate-400">Base</div>
-              <div className="mt-1 text-lg font-extrabold text-slate-200 font-num">
-                {formatPEN(baseResult.gananciaLiquidaUnit)}
-              </div>
-              <div className="text-xs font-bold text-slate-400 font-num">
-                {formatPct(baseResult.margenLiquidoPct)} margen
-              </div>
-            </div>
-
-            <ArrowRight className="h-5 w-5 text-slate-500" />
-
-            {/* Estresado */}
-            <div className="rounded-xl bg-[#0d131b] p-3 border border-white/15">
-              <div className="text-[10px] font-semibold uppercase text-slate-400">Simulado</div>
-              <div
-                className={`mt-1 text-lg font-extrabold font-num ${statusText(
+      <main className="px-4 lg:px-8 pt-4 lg:pt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 lg:items-start">
+        {/* COLUMNA DERECHA EN PC (IMPACTO + GRÁFICO STICKY) / PRIMERO EN MÓVIL */}
+        <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:sticky lg:top-6 space-y-4">
+          {/* Comparativa Base vs Escenario Estresado */}
+          <section className="rounded-2xl border border-white/10 bg-[#121821] p-4">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                Impacto en vivo
+              </span>
+              <span
+                className={`rounded-lg border px-2.5 py-0.5 text-[11px] font-bold ${statusBadge(
                   stressedResult.semaforo.status
                 )}`}
               >
-                {formatPEN(stressedResult.gananciaLiquidaUnit)}
-              </div>
-              <div
-                className={`text-xs font-bold font-num ${statusText(
-                  stressedResult.semaforo.status
-                )}`}
-              >
-                {formatPct(stressedResult.margenLiquidoPct)} margen
-              </div>
+                {stressedResult.semaforo.label}
+              </span>
             </div>
-          </div>
 
-          <div className="mt-3 grid grid-cols-3 gap-2 border-t border-white/8 pt-3 text-center font-num">
-            <div>
-              <div className="text-[10px] text-slate-400">Variación S/</div>
-              <div
-                className={`text-xs font-bold ${
-                  deltaGanancia < 0 ? 'text-red-400' : 'text-emerald-400'
-                }`}
-              >
-                {deltaGanancia >= 0 ? '+' : ''}
-                {formatPEN(deltaGanancia)}
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+              <div className="rounded-xl bg-[#0d131b] p-3 border border-white/8">
+                <div className="text-[10px] font-semibold uppercase text-slate-400">Base</div>
+                <div className="mt-1 text-lg font-extrabold text-slate-200 font-num">
+                  {formatPEN(baseResult.gananciaLiquidaUnit)}
+                </div>
+                <div className="text-xs font-bold text-slate-400 font-num">
+                  {formatPct(baseResult.margenLiquidoPct)} margen
+                </div>
               </div>
-            </div>
-            <div>
-              <div className="text-[10px] text-slate-400">Variación %</div>
-              <div
-                className={`text-xs font-bold ${
-                  deltaMargen < 0 ? 'text-red-400' : 'text-emerald-400'
-                }`}
-              >
-                {deltaMargen >= 0 ? '+' : ''}
-                {deltaMargen.toFixed(1)} pts
-              </div>
-            </div>
-            <div>
-              <div className="text-[10px] text-slate-400">P. Equilibrio</div>
-              <div className="text-xs font-bold text-slate-100">
-                {stressedResult.puntoEquilibrioUnidades !== null
-                  ? `${stressedResult.puntoEquilibrioUnidades} und`
-                  : 'Inviable'}
-              </div>
-            </div>
-          </div>
-        </section>
 
-        {/* Presets rápidos de prueba de estrés */}
-        <section>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Escenarios rápidos
-          </span>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {[
-              { id: 'cpa50', label: 'CPA +50%' },
-              { id: 'rechazo25', label: 'Rechazo 25%' },
-              { id: 'promo15', label: 'Promo -15%' },
-              { id: 'tormenta', label: 'Tormenta perfecta' },
-            ].map((chip) => (
-              <button
-                key={chip.id}
-                type="button"
-                onClick={() => applyPreset(chip.id)}
-                className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#121821] px-3 py-2 text-xs font-semibold text-slate-200 hover:border-amber-400/50 active:scale-95"
-              >
-                {chip.id === 'tormenta' && <Flame className="h-3.5 w-3.5 text-rose-400" />}
-                {chip.label}
-              </button>
-            ))}
-          </div>
-        </section>
+              <ArrowRight className="h-5 w-5 text-slate-500" />
 
-        {/* SLIDERS TÁCTILES DE ESTRÉS */}
-        <section className="space-y-3.5">
-          {/* Slider 1: Subir CPA de Publicidad */}
-          <div className="rounded-2xl border border-white/10 bg-[#121821] p-4">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="flex items-center gap-2">
-                <Megaphone className="h-4 w-4 text-amber-400" />
-                <span className="text-sm font-bold text-slate-100">CPA de Publicidad</span>
-              </div>
-              <div className="text-right font-num">
-                <span className="text-base font-extrabold text-amber-400">
-                  {formatPEN(simCpa)}
-                </span>
-                <span className="ml-1.5 text-[11px] text-slate-400">
-                  (Base {formatPEN(baseCpa)})
-                </span>
-              </div>
-            </div>
-            <input
-              id="slider-cpa"
-              type="range"
-              min={0}
-              max={maxCpaSlider}
-              step={0.5}
-              value={simCpa}
-              onChange={(e) => setSimCpa(parseFloat(e.target.value))}
-              className="pro-slider pro-slider-amber"
-            />
-            <div className="mt-2 flex justify-between text-[10px] text-slate-400 font-num">
-              <span>S/ 0</span>
-              <span>S/ {Math.round(maxCpaSlider / 2)}</span>
-              <span>S/ {maxCpaSlider}</span>
-            </div>
-          </div>
-
-          {/* Slider 2: Tasa de Rechazo Contraentrega */}
-          <div className="rounded-2xl border border-white/10 bg-[#121821] p-4">
-            <div className="flex items-center justify-between gap-2 mb-2.5">
-              <div className="flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-rose-400" />
-                <span className="text-sm font-bold text-slate-100">Rechazo Contraentrega</span>
-              </div>
-              <div className="text-right font-num">
-                <span className="text-base font-extrabold text-rose-400">
-                  {forceContraentrega ? `${simRechazo.toFixed(0)}%` : 'Prepago (0%)'}
-                </span>
+              <div className="rounded-xl bg-[#0d131b] p-3 border border-white/15">
+                <div className="text-[10px] font-semibold uppercase text-slate-400">Simulado</div>
+                <div
+                  className={`mt-1 text-lg font-extrabold font-num ${statusText(
+                    stressedResult.semaforo.status
+                  )}`}
+                >
+                  {formatPEN(stressedResult.gananciaLiquidaUnit)}
+                </div>
+                <div
+                  className={`text-xs font-bold font-num ${statusText(
+                    stressedResult.semaforo.status
+                  )}`}
+                >
+                  {formatPct(stressedResult.margenLiquidoPct)} margen
+                </div>
               </div>
             </div>
 
-            {!forceContraentrega && (
-              <p className="mb-2.5 text-[11px] text-slate-400">
-                Mueve el slider para activar contraentrega y medir el impacto de rechazos.
-              </p>
-            )}
-
-            <input
-              id="slider-rechazo"
-              type="range"
-              min={0}
-              max={50}
-              step={1}
-              value={forceContraentrega ? simRechazo : 0}
-              onChange={(e) => {
-                const v = parseFloat(e.target.value);
-                setForceContraentrega(v > 0);
-                setSimRechazo(v);
-              }}
-              className="pro-slider pro-slider-rose"
-            />
-            <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400 font-num">
-              <span>0% (Prepago)</span>
-              <span>Sobrecosto: {formatPEN(stressedResult.sobrecostoRechazo)}/und</span>
-              <span>50%</span>
-            </div>
-          </div>
-
-          {/* Slider 3: Bajar Precio de Venta */}
-          <div className="rounded-2xl border border-white/10 bg-[#121821] p-4">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="flex items-center gap-2">
-                <TrendingDown className="h-4 w-4 text-emerald-400" />
-                <span className="text-sm font-bold text-slate-100">Precio de Venta (PVP)</span>
+            <div className="mt-3 grid grid-cols-3 gap-2 border-t border-white/8 pt-3 text-center font-num">
+              <div>
+                <div className="text-[10px] text-slate-400">Variación S/</div>
+                <div
+                  className={`text-xs font-bold ${
+                    deltaGanancia < 0 ? 'text-red-400' : 'text-emerald-400'
+                  }`}
+                >
+                  {deltaGanancia >= 0 ? '+' : ''}
+                  {formatPEN(deltaGanancia)}
+                </div>
               </div>
-              <div className="text-right font-num">
-                <span className="text-base font-extrabold text-slate-100">
-                  {formatPEN(simPrecio)}
-                </span>
-                {basePrecio > 0 && (
-                  <span
-                    className={`ml-1.5 text-[11px] font-bold ${
-                      simPrecio < basePrecio ? 'text-red-400' : 'text-emerald-400'
-                    }`}
-                  >
-                    ({simPrecio >= basePrecio ? '+' : ''}
-                    {(((simPrecio - basePrecio) / basePrecio) * 100).toFixed(0)}%)
+              <div>
+                <div className="text-[10px] text-slate-400">Variación %</div>
+                <div
+                  className={`text-xs font-bold ${
+                    deltaMargen < 0 ? 'text-red-400' : 'text-emerald-400'
+                  }`}
+                >
+                  {deltaMargen >= 0 ? '+' : ''}
+                  {deltaMargen.toFixed(1)} pts
+                </div>
+              </div>
+              <div>
+                <div className="text-[10px] text-slate-400">P. Equilibrio</div>
+                <div className="text-xs font-bold text-slate-100">
+                  {stressedResult.puntoEquilibrioUnidades !== null
+                    ? `${stressedResult.puntoEquilibrioUnidades} und`
+                    : 'Inviable'}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Mini gráfico comparativo de ganancia unitaria */}
+          <section className="rounded-2xl border border-white/10 bg-[#121821] p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+              Ganancia Líquida por Unidad: Base vs Estrés
+            </h3>
+            <div className="h-[140px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={compareChartData}
+                  layout="vertical"
+                  margin={{ top: 4, right: 20, left: 4, bottom: 4 }}
+                >
+                  <XAxis
+                    type="number"
+                    tickFormatter={(v) => `S/${v}`}
+                    tick={{ fill: '#94A3B8', fontSize: 10 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={52}
+                    tick={{ fill: '#E2E8F0', fontSize: 12, fontWeight: 700 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <ReferenceLine x={0} stroke="#334155" />
+                  <Tooltip
+                    formatter={(v) => [formatPEN(v), 'Ganancia líquida']}
+                    contentStyle={{
+                      backgroundColor: '#0d131b',
+                      border: '1px solid rgba(255,255,255,0.12)',
+                      borderRadius: '12px',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Bar dataKey="ganancia" radius={[0, 8, 8, 0]} maxBarSize={28}>
+                    {compareChartData.map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </section>
+
+          <button
+            id="apply-simulation-btn"
+            type="button"
+            onClick={() =>
+              onApplyToEvaluator({
+                ...stressedProduct,
+                cpaPublicidadUnit: String(simCpa),
+                precioVenta: String(simPrecio),
+                tasaRechazoPct: String(forceContraentrega ? simRechazo : sourceProduct.tasaRechazoPct),
+              })
+            }
+            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-4 text-sm font-extrabold text-slate-950 hover:bg-emerald-400 active:scale-[0.98]"
+          >
+            <Check className="h-4 w-4" strokeWidth={2.5} />
+            Aplicar escenario al Evaluador
+          </button>
+        </div>
+
+        {/* COLUMNA IZQUIERDA EN PC (PRESETS + SLIDERS) */}
+        <div className="lg:col-span-7 lg:col-start-1 lg:row-start-1 space-y-4">
+          <section>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Escenarios rápidos
+            </span>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {[
+                { id: 'cpa50', label: 'CPA +50%' },
+                { id: 'rechazo25', label: 'Rechazo 25%' },
+                { id: 'promo15', label: 'Promo -15%' },
+                { id: 'tormenta', label: 'Tormenta perfecta' },
+              ].map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => applyPreset(chip.id)}
+                  className="flex items-center gap-1 rounded-xl border border-white/10 bg-[#121821] px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-purple-400/50 active:scale-95"
+                >
+                  {chip.id === 'tormenta' && <Flame className="h-3.5 w-3.5 text-rose-400" />}
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="space-y-3.5">
+            {/* Slider 1: Subir CPA de Publicidad */}
+            <div className="rounded-2xl border border-purple-400/25 bg-[#121821] p-4">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2">
+                  <Megaphone className="h-4 w-4 text-purple-400" />
+                  <span className="text-sm font-bold text-slate-100">CPA de Publicidad</span>
+                </div>
+                <div className="text-right font-num">
+                  <span className="text-base font-extrabold text-purple-300">
+                    {simCpa > 0 ? formatPEN(simCpa) : 'Orgánico (S/ 0)'}
                   </span>
-                )}
+                  <span className="ml-1.5 text-[11px] text-slate-400">
+                    (Base {formatPEN(baseCpa)})
+                  </span>
+                </div>
+              </div>
+              <input
+                id="slider-cpa"
+                type="range"
+                min={0}
+                max={maxCpaSlider}
+                step={0.5}
+                value={simCpa}
+                onChange={(e) => setSimCpa(parseFloat(e.target.value))}
+                className="pro-slider pro-slider-amber"
+              />
+              <div className="mt-2 flex justify-between text-[10px] text-slate-400 font-num">
+                <span>S/ 0 (Orgánico)</span>
+                <span>S/ {Math.round(maxCpaSlider / 2)}</span>
+                <span>S/ {maxCpaSlider}</span>
               </div>
             </div>
-            <input
-              id="slider-precio"
-              type="range"
-              min={minPriceSlider}
-              max={maxPriceSlider}
-              step={1}
-              value={Math.min(maxPriceSlider, Math.max(minPriceSlider, simPrecio))}
-              onChange={(e) => setSimPrecio(parseFloat(e.target.value))}
-              className="pro-slider"
-            />
-            <div className="mt-2 flex justify-between text-[10px] text-slate-400 font-num">
-              <span>{formatPEN(minPriceSlider, 0)}</span>
-              <span>Base {formatPEN(basePrecio, 0)}</span>
-              <span>{formatPEN(maxPriceSlider, 0)}</span>
+
+            {/* Slider 2: Tasa de Rechazo Contraentrega */}
+            <div className="rounded-2xl border border-rose-400/25 bg-[#121821] p-4">
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <div className="flex items-center gap-2">
+                  <ShieldAlert className="h-4 w-4 text-rose-400" />
+                  <span className="text-sm font-bold text-slate-100">Rechazo Contraentrega</span>
+                </div>
+                <div className="text-right font-num">
+                  <span className="text-base font-extrabold text-rose-400">
+                    {forceContraentrega ? `${simRechazo.toFixed(0)}%` : 'Prepago (0%)'}
+                  </span>
+                </div>
+              </div>
+
+              {!forceContraentrega && (
+                <p className="mb-2.5 text-[11px] text-slate-400">
+                  Mueve el slider para activar contraentrega y medir el impacto de rechazos.
+                </p>
+              )}
+
+              <input
+                id="slider-rechazo"
+                type="range"
+                min={0}
+                max={50}
+                step={1}
+                value={forceContraentrega ? simRechazo : 0}
+                onChange={(e) => {
+                  const v = parseFloat(e.target.value);
+                  setForceContraentrega(v > 0);
+                  setSimRechazo(v);
+                }}
+                className="pro-slider pro-slider-rose"
+              />
+              <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400 font-num">
+                <span>0% (Prepago)</span>
+                <span>Sobrecosto: {formatPEN(stressedResult.sobrecostoRechazo)}/und</span>
+                <span>50%</span>
+              </div>
             </div>
-          </div>
-        </section>
 
-        {/* Mini gráfico comparativo de ganancia unitaria */}
-        <section className="rounded-2xl border border-white/10 bg-[#121821] p-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
-            Ganancia Líquida por Unidad: Base vs Estrés
-          </h3>
-          <div className="h-[130px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={compareChartData}
-                layout="vertical"
-                margin={{ top: 4, right: 20, left: 4, bottom: 4 }}
-              >
-                <XAxis
-                  type="number"
-                  tickFormatter={(v) => `S/${v}`}
-                  tick={{ fill: '#94A3B8', fontSize: 10 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={52}
-                  tick={{ fill: '#E2E8F0', fontSize: 12, fontWeight: 700 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <ReferenceLine x={0} stroke="#334155" />
-                <Tooltip
-                  formatter={(v) => [formatPEN(v), 'Ganancia líquida']}
-                  contentStyle={{
-                    backgroundColor: '#0d131b',
-                    border: '1px solid rgba(255,255,255,0.12)',
-                    borderRadius: '12px',
-                    fontSize: '12px',
-                  }}
-                />
-                <Bar dataKey="ganancia" radius={[0, 8, 8, 0]} maxBarSize={28}>
-                  {compareChartData.map((entry) => (
-                    <Cell key={entry.name} fill={entry.color} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </section>
-
-        {/* Aplicar escenario simulado al evaluador */}
-        <button
-          id="apply-simulation-btn"
-          type="button"
-          onClick={() =>
-            onApplyToEvaluator({
-              ...stressedProduct,
-              cpaPublicidadUnit: String(simCpa),
-              precioVenta: String(simPrecio),
-              tasaRechazoPct: String(forceContraentrega ? simRechazo : sourceProduct.tasaRechazoPct),
-            })
-          }
-          className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-4 text-sm font-extrabold text-slate-950 active:scale-[0.98]"
-        >
-          <Check className="h-4 w-4" strokeWidth={2.5} />
-          Aplicar escenario al Evaluador
-        </button>
+            {/* Slider 3: Bajar Precio de Venta */}
+            <div className="rounded-2xl border border-emerald-400/25 bg-[#121821] p-4">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2">
+                  <TrendingDown className="h-4 w-4 text-emerald-400" />
+                  <span className="text-sm font-bold text-slate-100">Precio de Venta (PVP)</span>
+                </div>
+                <div className="text-right font-num">
+                  <span className="text-base font-extrabold text-slate-100">
+                    {formatPEN(simPrecio)}
+                  </span>
+                  {basePrecio > 0 && (
+                    <span
+                      className={`ml-1.5 text-[11px] font-bold ${
+                        simPrecio < basePrecio ? 'text-red-400' : 'text-emerald-400'
+                      }`}
+                    >
+                      ({simPrecio >= basePrecio ? '+' : ''}
+                      {(((simPrecio - basePrecio) / basePrecio) * 100).toFixed(0)}%)
+                    </span>
+                  )}
+                </div>
+              </div>
+              <input
+                id="slider-precio"
+                type="range"
+                min={minPriceSlider}
+                max={maxPriceSlider}
+                step={1}
+                value={Math.min(maxPriceSlider, Math.max(minPriceSlider, simPrecio))}
+                onChange={(e) => setSimPrecio(parseFloat(e.target.value))}
+                className="pro-slider"
+              />
+              <div className="mt-2 flex justify-between text-[10px] text-slate-400 font-num">
+                <span>{formatPEN(minPriceSlider, 0)}</span>
+                <span>Base {formatPEN(basePrecio, 0)}</span>
+                <span>{formatPEN(maxPriceSlider, 0)}</span>
+              </div>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
   );

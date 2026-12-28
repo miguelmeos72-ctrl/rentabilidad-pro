@@ -12,9 +12,9 @@ export default function BottomNav({ activeTab, onChangeTab, savedCount }) {
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-[#0d1219]/95 backdrop-blur-md"
+      className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-[#0d1219]/95 backdrop-blur-md lg:hidden"
     >
-      <div className="mx-auto grid max-w-[480px] grid-cols-4 pb-safe">
+      <div className="mx-auto grid max-w-[560px] grid-cols-4 pb-safe">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;

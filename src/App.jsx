@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import BottomNav from './components/BottomNav';
+import DesktopSidebar from './components/DesktopSidebar';
 import EvaluateTab from './components/EvaluateTab';
 import SimulateTab from './components/SimulateTab';
 import SavedTab from './components/SavedTab';
 import SettingsTab from './components/SettingsTab';
 import { calculateProfitability } from './utils/finance';
+import { exportProductsToCSV } from './utils/csvExport';
 import {
   loadSettings,
   saveSettings,
@@ -65,6 +67,7 @@ export default function App() {
 
   const handleResetNewProduct = () => {
     setDraft(createEmptyProduct(settings));
+    setActiveTab('evaluar');
     showToast('Formulario listo para nuevo producto');
   };
 
@@ -118,73 +121,88 @@ export default function App() {
     showToast('Configuración aplicada al Evaluador');
   };
 
+  const handleChangeTab = (tab) => {
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
   return (
-    <div className="min-h-dvh bg-[#070a0e] text-slate-100">
-      {/* Contenedor Mobile-First (ancho completo en celular, centrado 480px en escritorio) */}
-      <div className="mx-auto min-h-dvh max-w-[480px] bg-[#0b0f14] pb-24 sm:border-x sm:border-white/8 shadow-2xl">
-        {activeTab === 'evaluar' && (
-          <EvaluateTab
-            product={draft}
-            result={result}
-            settings={settings}
-            onChangeProduct={setDraft}
-            onSaveProduct={handleSaveProduct}
-            onResetNewProduct={handleResetNewProduct}
-            onGoToSettings={() => setActiveTab('ajustes')}
-            onGoToSimulate={() => setActiveTab('simular')}
-          />
-        )}
+    <div className="min-h-dvh bg-[#070a0e] text-slate-100 lg:flex">
+      {/* Barra lateral automática en PC (>= 1024px) */}
+      <DesktopSidebar
+        activeTab={activeTab}
+        onChangeTab={handleChangeTab}
+        savedCount={products.length}
+        result={result}
+        onNewProduct={handleResetNewProduct}
+        onExportCSV={() => {
+          exportProductsToCSV(products, settings);
+          showToast('Catálogo CSV exportado');
+        }}
+      />
 
-        {activeTab === 'simular' && (
-          <SimulateTab
-            currentProduct={draft}
-            savedProducts={products}
-            settings={settings}
-            onApplyToEvaluator={handleApplySimulation}
-          />
-        )}
+      {/* Contenedor adaptativo: móvil/tablet centrado, PC pantalla completa */}
+      <div className="flex-1 min-w-0 bg-[#0b0f14]">
+        <div className="mx-auto min-h-dvh max-w-[560px] lg:max-w-[1360px] pb-24 lg:pb-10 sm:border-x sm:border-white/8 lg:border-none">
+          {activeTab === 'evaluar' && (
+            <EvaluateTab
+              product={draft}
+              result={result}
+              settings={settings}
+              onChangeProduct={setDraft}
+              onSaveProduct={handleSaveProduct}
+              onResetNewProduct={handleResetNewProduct}
+              onGoToSettings={() => handleChangeTab('ajustes')}
+              onGoToSimulate={() => handleChangeTab('simular')}
+            />
+          )}
 
-        {activeTab === 'guardados' && (
-          <SavedTab
-            products={products}
-            settings={settings}
-            onOpenProduct={handleOpenProduct}
-            onSimulateProduct={handleSimulateProduct}
-            onDuplicateProduct={handleDuplicateProduct}
-            onDeleteProduct={handleDeleteProduct}
-            onNewProduct={() => {
-              handleResetNewProduct();
-              setActiveTab('evaluar');
-            }}
-          />
-        )}
+          {activeTab === 'simular' && (
+            <SimulateTab
+              currentProduct={draft}
+              savedProducts={products}
+              settings={settings}
+              onApplyToEvaluator={handleApplySimulation}
+            />
+          )}
 
-        {activeTab === 'ajustes' && (
-          <SettingsTab
-            settings={settings}
-            onChangeSettings={setSettings}
-            onSyncDefaultsToDraft={handleSyncDefaultsToDraft}
-          />
-        )}
+          {activeTab === 'guardados' && (
+            <SavedTab
+              products={products}
+              settings={settings}
+              onOpenProduct={handleOpenProduct}
+              onSimulateProduct={handleSimulateProduct}
+              onDuplicateProduct={handleDuplicateProduct}
+              onDeleteProduct={handleDeleteProduct}
+              onNewProduct={handleResetNewProduct}
+            />
+          )}
+
+          {activeTab === 'ajustes' && (
+            <SettingsTab
+              settings={settings}
+              onChangeSettings={setSettings}
+              onSyncDefaultsToDraft={handleSyncDefaultsToDraft}
+            />
+          )}
+        </div>
       </div>
 
-      {/* Toast flotante de confirmación */}
+      {/* Toast flotante */}
       {toast && (
         <div
           role="status"
-          className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-emerald-500/40 bg-[#121a24] px-4 py-2.5 text-xs font-bold text-emerald-200 shadow-2xl whitespace-nowrap"
+          className="fixed bottom-20 lg:bottom-6 left-1/2 lg:left-auto lg:right-6 z-50 flex -translate-x-1/2 lg:translate-x-0 items-center gap-2 rounded-full border border-emerald-500/40 bg-[#121a24] px-4 py-2.5 text-xs font-bold text-emerald-200 shadow-2xl whitespace-nowrap"
         >
           <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
           <span>{toast}</span>
         </div>
       )}
 
+      {/* Barra inferior automática en móvil/tablet (< 1024px) */}
       <BottomNav
         activeTab={activeTab}
-        onChangeTab={(tab) => {
-          setActiveTab(tab);
-          window.scrollTo({ top: 0, behavior: 'instant' });
-        }}
+        onChangeTab={handleChangeTab}
         savedCount={products.length}
       />
     </div>
