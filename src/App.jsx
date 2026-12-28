@@ -9,6 +9,12 @@ import SettingsTab from './components/SettingsTab';
 import { calculateProfitability } from './utils/finance';
 import { exportProductsToCSV } from './utils/csvExport';
 import {
+  loadThemeMode,
+  saveThemeMode,
+  resolveTheme,
+  applyThemeToDocument,
+} from './utils/theme';
+import {
   loadSettings,
   saveSettings,
   loadProducts,
@@ -23,7 +29,27 @@ export default function App() {
   const [settings, setSettings] = useState(() => loadSettings());
   const [products, setProducts] = useState(() => loadProducts());
   const [draft, setDraft] = useState(() => loadDraft(loadSettings()));
+  const [themeMode, setThemeMode] = useState(() => loadThemeMode());
+  const [systemTick, setSystemTick] = useState(0);
   const [toast, setToast] = useState(null);
+
+  const resolvedTheme = useMemo(() => {
+    void systemTick;
+    return resolveTheme(themeMode);
+  }, [themeMode, systemTick]);
+
+  useEffect(() => {
+    saveThemeMode(themeMode);
+    applyThemeToDocument(resolvedTheme);
+  }, [themeMode, resolvedTheme]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = () => setSystemTick((n) => n + 1);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
 
   useEffect(() => {
     saveSettings(settings);
@@ -126,6 +152,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
+  const handleChangeThemeMode = (nextMode) => {
+    setThemeMode(nextMode);
+    const lbl = nextMode === 'system' ? 'Sistema (Automático)' : nextMode === 'light' ? 'Tema Claro' : 'Tema Oscuro';
+    showToast(`Apariencia: ${lbl}`);
+  };
+
   return (
     <div className="min-h-dvh bg-[#070a0e] text-slate-100 lg:flex">
       {/* Barra lateral automática en PC (>= 1024px) */}
@@ -134,6 +166,8 @@ export default function App() {
         onChangeTab={handleChangeTab}
         savedCount={products.length}
         result={result}
+        themeMode={themeMode}
+        onChangeThemeMode={handleChangeThemeMode}
         onNewProduct={handleResetNewProduct}
         onExportCSV={() => {
           exportProductsToCSV(products, settings);
@@ -149,6 +183,9 @@ export default function App() {
               product={draft}
               result={result}
               settings={settings}
+              themeMode={themeMode}
+              resolvedTheme={resolvedTheme}
+              onChangeThemeMode={handleChangeThemeMode}
               onChangeProduct={setDraft}
               onSaveProduct={handleSaveProduct}
               onResetNewProduct={handleResetNewProduct}
@@ -162,6 +199,7 @@ export default function App() {
               currentProduct={draft}
               savedProducts={products}
               settings={settings}
+              resolvedTheme={resolvedTheme}
               onApplyToEvaluator={handleApplySimulation}
             />
           )}
@@ -181,6 +219,9 @@ export default function App() {
           {activeTab === 'ajustes' && (
             <SettingsTab
               settings={settings}
+              themeMode={themeMode}
+              resolvedTheme={resolvedTheme}
+              onChangeThemeMode={handleChangeThemeMode}
               onChangeSettings={setSettings}
               onSyncDefaultsToDraft={handleSyncDefaultsToDraft}
             />

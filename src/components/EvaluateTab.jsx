@@ -21,6 +21,7 @@ import {
 import NumericInput from './NumericInput';
 import CostBreakdownChart from './CostBreakdownChart';
 import SuggestedPriceModal from './SuggestedPriceModal';
+import ThemeSelector from './ThemeSelector';
 import {
   TAX_REGIMES,
   calculateSuggestedPrice,
@@ -215,6 +216,9 @@ export default function EvaluateTab({
   product,
   result,
   settings,
+  themeMode,
+  resolvedTheme,
+  onChangeThemeMode,
   onChangeProduct,
   onSaveProduct,
   onResetNewProduct,
@@ -316,6 +320,11 @@ export default function EvaluateTab({
               </span>
             </div>
             <div className="flex items-center gap-1.5">
+              <ThemeSelector
+                themeMode={themeMode}
+                onChangeThemeMode={onChangeThemeMode}
+                variant="cycle"
+              />
               <button
                 type="button"
                 onClick={onResetNewProduct}
@@ -702,7 +711,7 @@ export default function EvaluateTab({
             </button>
           </div>
 
-          <CostBreakdownChart result={result} />
+          <CostBreakdownChart result={result} resolvedTheme={resolvedTheme} />
         </section>
 
         {/* ==================== 3. INTERRUPTORES CON COLORES DIFERENCIALES ==================== */}

@@ -8,13 +8,22 @@ import {
   Trash2,
   Smartphone,
   RefreshCw,
+  Palette,
 } from 'lucide-react';
 import NumericInput from './NumericInput';
+import ThemeSelector from './ThemeSelector';
 import { TAX_REGIMES, getTotalGastosFijos, formatPEN, toNumber } from '../utils/finance';
 
 const META_PRESETS = [50, 100, 150, 300, 500];
 
-export default function SettingsTab({ settings, onChangeSettings, onSyncDefaultsToDraft }) {
+export default function SettingsTab({
+  settings,
+  themeMode = 'system',
+  resolvedTheme = 'dark',
+  onChangeThemeMode,
+  onChangeSettings,
+  onSyncDefaultsToDraft,
+}) {
   const [newItemName, setNewItemName] = useState('');
   const [newItemAmount, setNewItemAmount] = useState('');
 
@@ -63,7 +72,7 @@ export default function SettingsTab({ settings, onChangeSettings, onSyncDefaults
                 Ajustes del Negocio
               </h1>
               <p className="text-[11px] lg:text-xs text-slate-400">
-                Régimen tributario, gastos fijos sin tienda física y meta mensual
+                Apariencia, régimen tributario, gastos fijos y meta mensual
               </p>
             </div>
           </div>
@@ -71,8 +80,26 @@ export default function SettingsTab({ settings, onChangeSettings, onSyncDefaults
       </header>
 
       <main className="px-4 lg:px-8 pt-4 lg:pt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 lg:items-start">
-        {/* COLUMNA IZQUIERDA PC: Régimen SUNAT + Meta mensual */}
+        {/* COLUMNA IZQUIERDA PC: Apariencia + Régimen SUNAT + Meta mensual */}
         <div className="lg:col-span-6 space-y-4">
+          {/* Selector de Tema: Sistema / Claro / Oscuro */}
+          <section className="rounded-2xl border border-white/10 bg-[#121821] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Palette className="h-4 w-4 text-purple-400" />
+                <h2 className="text-sm font-bold text-slate-100">Apariencia de la página</h2>
+              </div>
+              <span className="rounded-lg bg-white/5 px-2 py-0.5 text-[10px] font-bold text-slate-400">
+                Activo: {resolvedTheme === 'light' ? 'Claro' : 'Oscuro'}
+              </span>
+            </div>
+            <ThemeSelector
+              themeMode={themeMode}
+              onChangeThemeMode={onChangeThemeMode}
+              variant="cards"
+            />
+          </section>
+
           {/* Régimen Tributario por Defecto */}
           <section className="rounded-2xl border border-white/10 bg-[#121821] p-4 space-y-3.5">
             <div className="flex items-center justify-between gap-2">

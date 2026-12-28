@@ -37,8 +37,10 @@ export default function SimulateTab({
   currentProduct,
   savedProducts,
   settings,
+  resolvedTheme = 'dark',
   onApplyToEvaluator,
 }) {
+  const isLight = resolvedTheme === 'light';
   const [selectedSourceId, setSelectedSourceId] = useState('__current__');
 
   const sourceProduct = useMemo(() => {
@@ -303,7 +305,7 @@ export default function SimulateTab({
                   <XAxis
                     type="number"
                     tickFormatter={(v) => `S/${v}`}
-                    tick={{ fill: '#94A3B8', fontSize: 10 }}
+                    tick={{ fill: isLight ? '#475569' : '#94A3B8', fontSize: 10 }}
                     axisLine={false}
                     tickLine={false}
                   />
@@ -311,16 +313,17 @@ export default function SimulateTab({
                     type="category"
                     dataKey="name"
                     width={52}
-                    tick={{ fill: '#E2E8F0', fontSize: 12, fontWeight: 700 }}
+                    tick={{ fill: isLight ? '#0F172A' : '#E2E8F0', fontSize: 12, fontWeight: 700 }}
                     axisLine={false}
                     tickLine={false}
                   />
-                  <ReferenceLine x={0} stroke="#334155" />
+                  <ReferenceLine x={0} stroke={isLight ? '#CBD5E1' : '#334155'} />
                   <Tooltip
                     formatter={(v) => [formatPEN(v), 'Ganancia líquida']}
                     contentStyle={{
-                      backgroundColor: '#0d131b',
-                      border: '1px solid rgba(255,255,255,0.12)',
+                      backgroundColor: isLight ? '#ffffff' : '#0d131b',
+                      border: isLight ? '1px solid #cbd5e1' : '1px solid rgba(255,255,255,0.12)',
+                      color: isLight ? '#0f172a' : '#f8fafc',
                       borderRadius: '12px',
                       fontSize: '12px',
                     }}

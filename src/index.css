@@ -1,8 +1,13 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
     color-scheme: dark;
+  }
+
+  html.light {
+    color-scheme: light;
   }
 
   html,
@@ -12,6 +17,13 @@
     color: #f8fafc;
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  html.light,
+  html.light body {
+    background-color: #f1f5f9;
+    color: #0f172a;
   }
 
   /* Evita spinner feos en inputs numéricos móviles */
@@ -48,6 +60,10 @@ input[type='range'].pro-slider {
   cursor: pointer;
 }
 
+html.light input[type='range'].pro-slider {
+  background: #cbd5e1;
+}
+
 input[type='range'].pro-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
@@ -56,7 +72,7 @@ input[type='range'].pro-slider::-webkit-slider-thumb {
   border-radius: 9999px;
   background: #f8fafc;
   border: 3px solid #10b981;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   transition: transform 0.12s ease;
 }
 
@@ -70,15 +86,15 @@ input[type='range'].pro-slider::-moz-range-thumb {
   border-radius: 9999px;
   background: #f8fafc;
   border: 3px solid #10b981;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
 
 input[type='range'].pro-slider-amber::-webkit-slider-thumb {
-  border-color: #f59e0b;
+  border-color: #a855f7;
 }
 
 input[type='range'].pro-slider-amber::-moz-range-thumb {
-  border-color: #f59e0b;
+  border-color: #a855f7;
 }
 
 input[type='range'].pro-slider-rose::-webkit-slider-thumb {
@@ -102,4 +118,167 @@ input[type='range'].pro-slider-rose::-moz-range-thumb {
 ::-webkit-scrollbar-thumb {
   background: #253141;
   border-radius: 999px;
+}
+
+html.light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+
+/* ==================== TEMA CLARO DE ALTO CONTRASTE (html.light) ==================== */
+/* Mapea limpiamente las superficies oscuras y tipografías al tema claro manteniendo todos los colores diferenciales */
+html.light .bg-\[\#070a0e\] {
+  background-color: #e8eef5 !important;
+}
+
+html.light .bg-\[\#0b0f14\],
+html.light .bg-\[\#0b0f14\]\/95 {
+  background-color: #f8fafc !important;
+}
+
+html.light .bg-\[\#0d1219\],
+html.light .bg-\[\#0d1219\]\/95 {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+}
+
+html.light .bg-\[\#121821\],
+html.light .bg-\[\#121821\]\/70,
+html.light .bg-\[\#121821\]\/60,
+html.light .bg-\[\#121a24\] {
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+html.light .bg-\[\#0d131b\],
+html.light .bg-\[\#0d151d\],
+html.light .bg-\[\#0c1118\]\/60 {
+  background-color: #f1f5f9 !important;
+}
+
+/* Fondos de sub-paneles de color en modo claro */
+html.light .bg-orange-950\/20 { background-color: #fff7ed !important; }
+html.light .bg-purple-950\/20 { background-color: #faf5ff !important; }
+html.light .bg-emerald-950\/20 { background-color: #ecfdf5 !important; }
+html.light .bg-yellow-950\/20 { background-color: #fefce8 !important; }
+html.light .bg-sky-950\/20 { background-color: #f0f9ff !important; }
+html.light .bg-black\/30,
+html.light .bg-black\/25 { background-color: rgba(15, 23, 42, 0.07) !important; }
+html.light .bg-white\/5,
+html.light .bg-white\/\[0\.04\],
+html.light .bg-white\/\[0\.06\],
+html.light .bg-white\/8,
+html.light .bg-white\/10 {
+  background-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Bordes nítidos en modo claro */
+html.light .border-white\/5,
+html.light .border-white\/6,
+html.light .border-white\/8,
+html.light .border-white\/10,
+html.light .border-white\/12,
+html.light .border-white\/15 {
+  border-color: #cbd5e1 !important;
+}
+
+/* Tipografía principal y secundaria en modo claro */
+html.light .text-slate-50,
+html.light .text-slate-100 {
+  color: #0f172a !important;
+}
+
+html.light .text-slate-200 {
+  color: #1e293b !important;
+}
+
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.light .text-slate-400 {
+  color: #475569 !important;
+}
+
+html.light .text-slate-500 {
+  color: #64748b !important;
+}
+
+html.light .bg-slate-700 {
+  background-color: #cbd5e1 !important;
+}
+
+html.light .bg-slate-100.text-slate-950,
+html.light .bg-slate-200.text-slate-950 {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+/* Colores diferenciales de alto contraste sobre blanco (Naranja, Lila, Verde, Amarillo, Rosa, Celeste) */
+html.light .text-orange-200,
+html.light .text-orange-300,
+html.light .text-orange-400 {
+  color: #c2410c !important;
+}
+
+html.light .text-purple-200,
+html.light .text-purple-300,
+html.light .text-purple-400 {
+  color: #7e22ce !important;
+}
+
+html.light .text-emerald-200,
+html.light .text-emerald-300,
+html.light .text-emerald-400 {
+  color: #047857 !important;
+}
+
+html.light .text-yellow-100,
+html.light .text-yellow-200,
+html.light .text-yellow-300,
+html.light .text-amber-300,
+html.light .text-amber-400 {
+  color: #a16207 !important;
+}
+
+html.light .text-rose-200,
+html.light .text-rose-200\/80,
+html.light .text-rose-300,
+html.light .text-rose-400 {
+  color: #be123c !important;
+}
+
+html.light .text-sky-200,
+html.light .text-sky-300,
+html.light .text-sky-400 {
+  color: #0369a1 !important;
+}
+
+html.light .text-red-200,
+html.light .text-red-300,
+html.light .text-red-400 {
+  color: #b91c1c !important;
+}
+
+/* Preservar texto oscuro/blanco sobre botones rellenos */
+html.light .bg-emerald-500,
+html.light .bg-emerald-400,
+html.light .bg-yellow-400,
+html.light .bg-orange-500,
+html.light .bg-purple-400,
+html.light .bg-sky-500 {
+  color: #0f172a !important;
+}
+
+html.light .bg-red-500,
+html.light .bg-rose-500 {
+  color: #ffffff !important;
+}
+
+/* Selects nativos en modo claro */
+html.light select option {
+  background-color: #ffffff;
+  color: #0f172a;
 }

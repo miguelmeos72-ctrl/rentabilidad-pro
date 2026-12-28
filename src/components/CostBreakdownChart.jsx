@@ -31,7 +31,8 @@ function CustomTooltip({ active, payload }) {
   );
 }
 
-export default function CostBreakdownChart({ result }) {
+export default function CostBreakdownChart({ result, resolvedTheme = 'dark' }) {
+  const isLight = resolvedTheme === 'light';
   const data = result.chartBreakdown.map((item) => ({
     ...item,
     // Mostramos el peso en céntimos por cada sol (o % del ingreso real)
@@ -64,7 +65,7 @@ export default function CostBreakdownChart({ result }) {
             <XAxis
               type="number"
               tickFormatter={(v) => `${v}%`}
-              tick={{ fill: '#94A3B8', fontSize: 10 }}
+              tick={{ fill: isLight ? '#475569' : '#94A3B8', fontSize: 10 }}
               axisLine={false}
               tickLine={false}
               domain={['auto', 'auto']}
@@ -73,12 +74,15 @@ export default function CostBreakdownChart({ result }) {
               type="category"
               dataKey="name"
               width={84}
-              tick={{ fill: '#E2E8F0', fontSize: 11, fontWeight: 600 }}
+              tick={{ fill: isLight ? '#0F172A' : '#E2E8F0', fontSize: 11, fontWeight: 600 }}
               axisLine={false}
               tickLine={false}
             />
-            <ReferenceLine x={0} stroke="#334155" strokeWidth={1} />
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
+            <ReferenceLine x={0} stroke={isLight ? '#CBD5E1' : '#334155'} strokeWidth={1} />
+            <Tooltip
+              content={<CustomTooltip />}
+              cursor={{ fill: isLight ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.04)' }}
+            />
             <Bar dataKey="pctRounded" radius={[0, 6, 6, 0]} maxBarSize={20}>
               {data.map((entry) => (
                 <Cell key={entry.key} fill={entry.color} />

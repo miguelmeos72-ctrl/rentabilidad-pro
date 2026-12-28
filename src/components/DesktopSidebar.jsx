@@ -10,6 +10,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { formatPEN, formatPct } from '../utils/finance';
+import ThemeSelector from './ThemeSelector';
 
 const NAV_ITEMS = [
   {
@@ -43,6 +44,8 @@ export default function DesktopSidebar({
   onChangeTab,
   savedCount,
   result,
+  themeMode,
+  onChangeThemeMode,
   onNewProduct,
   onExportCSV,
 }) {
@@ -135,8 +138,19 @@ export default function DesktopSidebar({
         </nav>
       </div>
 
-      {/* Footer de estado en vivo + Exportar CSV */}
+      {/* Footer de tema, estado en vivo y Exportar CSV */}
       <div className="space-y-2.5 pt-4 border-t border-white/8">
+        <div>
+          <div className="mb-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            Apariencia
+          </div>
+          <ThemeSelector
+            themeMode={themeMode}
+            onChangeThemeMode={onChangeThemeMode}
+            variant="segmented"
+          />
+        </div>
+
         <div className="rounded-xl border border-white/8 bg-[#121821] p-3 space-y-1.5">
           <div className="flex items-center justify-between text-[11px]">
             <span className="text-slate-400 font-semibold">Evaluación actual</span>

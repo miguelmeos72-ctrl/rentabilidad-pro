@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-PE" class="dark">
+<html lang="es-PE">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -19,6 +19,21 @@
     <link rel="manifest" href="./manifest.json" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
+    <script>
+      (function () {
+        try {
+          var m = localStorage.getItem('rentabilidadPro_theme_v1') || 'system';
+          var isDark = m === 'dark' || (m === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var r = document.documentElement;
+          r.classList.add(isDark ? 'dark' : 'light');
+          r.style.colorScheme = isDark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', isDark ? '#0B0F14' : '#F8FAFC');
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
